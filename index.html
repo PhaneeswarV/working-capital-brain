@@ -1,0 +1,1299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Working Capital Brain: concept prototype</title>
+<meta name="claude:search" content="Clickable concept prototype of Working Capital Brain, an AI agent for a business banking dashboard. It spots a supplier early-payment discount, shows strategies with the chance and profit of each outcome, recommends one within the merchant's risk limit, and runs the chosen plan with approval and OTP. English and Hindi.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light;
+ --bg:#f5f7fb;--panel:#ffffff;--ink:#0b1a3a;--mute:#5d6b85;--line:#e3e8f1;--soft:#f0f4fa;
+ --pri:#2f7bf5;--pri2:#1a5fd6;--pribg:#eaf2ff;--navy:#0b1d45;--navy2:#132b5e;
+ --ok:#0f9d58;--okbg:#e7f7ee;--brick:#e5484d;--warnbg:#fdecec;--amber:#b25e09;--amberbg:#fff4e0;}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 Inter,"Noto Sans Devanagari",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+:lang(hi) body,html[lang=hi] body{font-family:"Noto Sans Devanagari",Inter,system-ui,sans-serif}
+button{font:inherit}
+.hidden{display:none!important}
+/* simple cards */
+.facts{display:grid;gap:8px;margin:4px 0 0}
+.fact{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:13px;color:var(--mute)}
+.fact b{font-size:15px;color:var(--ink);font-variant-numeric:tabular-nums}
+.fact b.big{font-size:24px;font-weight:800}
+.safe-l{font-size:13px;font-weight:600;border-radius:8px;padding:7px 10px}
+.safe-l.ok{background:var(--okbg);color:var(--ok)}.safe-l.bad{background:var(--warnbg);color:var(--brick)}
+.st .one{font-size:13px;color:var(--mute);margin:0}
+/* route */
+.route{display:grid;gap:0;margin-top:6px}
+.rs{display:flex;gap:12px;align-items:flex-start;background:var(--pribg);border-radius:12px;padding:12px 14px}
+.rs .n{flex:none;width:26px;height:26px;border-radius:50%;background:var(--pri);color:#fff;display:grid;place-items:center;font-weight:800;font-size:13px}
+.rs .dt{display:block;font-size:12px;font-weight:700;color:var(--pri)}
+.rs .x{font-size:14.5px;font-weight:600}
+.rq{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:center;margin:10px 0 0 12px;padding-left:24px;border-left:2px dashed #b9c8e6}
+.q{font-weight:700;font-size:14px;display:flex;gap:8px;align-items:center}
+.q:before{content:"?";flex:none;width:24px;height:24px;border-radius:7px;background:var(--navy);color:#fff;display:grid;place-items:center;font-size:13px}
+.yes{display:flex;gap:8px;align-items:center}
+.yl{font-size:12px;font-weight:800;color:var(--ok);white-space:nowrap}
+.leaf{flex:1;border-radius:12px;padding:10px 12px;border:1.5px solid}
+.leaf.ok{border-color:#9ad8b4;background:var(--okbg)}.leaf.mid{border-color:#c9d3e3;background:var(--soft)}.leaf.bad{border-color:#f3b1b3;background:var(--warnbg)}
+.leaf .lt1{font-size:13.5px;font-weight:600}
+.leaf .res{font-size:18px;font-weight:800;margin-top:2px}
+.leaf .brk{font-size:12px;color:var(--mute);margin-top:2px;font-variant-numeric:tabular-nums}
+.dots{display:flex;align-items:center;gap:3px;margin-top:4px;font-size:12px;color:var(--mute)}
+.dots i{width:8px;height:8px;border-radius:50%;background:#cdd6e4;display:inline-block}
+.dots i.on{background:var(--ink)}
+.dots span{margin-left:6px;font-weight:600;color:var(--ink)}
+.no{margin:0 0 0 12px;padding:6px 0 10px 24px;border-left:2px dashed #b9c8e6;font-size:12px;font-weight:800;color:var(--brick)}
+.endleaf{margin:10px 0 0 0}
+.also{margin-top:14px;padding-top:12px;border-top:1px dashed var(--line);font-size:13.5px;color:var(--mute)}
+.also b{color:var(--ok)}
+@media (max-width:720px){.rq{grid-template-columns:1fr}}
+
+/* language gate */
+.gate{position:fixed;inset:0;background:linear-gradient(160deg,var(--navy),#0f2a66 60%,var(--pri2));display:grid;place-items:center;z-index:50;padding:20px}
+.gate .box{background:#fff;border-radius:18px;padding:32px 28px;max-width:420px;width:100%;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.25)}
+.gate .mark{width:48px;height:48px;border-radius:12px;background:var(--pri);color:#fff;display:grid;place-items:center;font-weight:800;margin:0 auto 14px}
+.gate h1{font-size:21px;margin:0 0 4px}
+.gate p{color:var(--mute);margin:0 0 22px}
+.gate .langs{display:grid;gap:10px}
+.gate .langs button{min-height:56px;border-radius:12px;border:1.5px solid var(--line);background:#fff;font-size:18px;font-weight:600;cursor:pointer;color:var(--ink)}
+.gate .langs button:hover{border-color:var(--pri);background:var(--pribg)}
+
+/* shell */
+.app{display:flex;min-height:100vh}
+.side{width:224px;flex:none;background:var(--navy);color:#c9d4ea;padding:18px 12px;position:sticky;top:0;height:100vh}
+.brand{display:flex;align-items:center;gap:10px;color:#fff;font-weight:700;font-size:15px;padding:4px 8px 20px}
+.brand .lg{width:28px;height:28px;border-radius:7px;background:var(--pri);display:grid;place-items:center;font-size:12px;font-weight:800}
+.side a{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:8px;color:#a9b7d3;text-decoration:none;font-size:13.5px;margin-bottom:2px}
+.side a.on{background:var(--navy2);color:#fff;font-weight:600}
+.side a .dot{width:6px;height:6px;border-radius:50%;background:#33466f}
+.side a.on .dot{background:var(--pri)}
+.side .ai{margin-left:auto;font-size:10.5px;background:var(--pri);color:#fff;border-radius:5px;padding:1px 6px;font-weight:700}
+main{flex:1;min-width:0}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 24px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.top .crumb{color:var(--mute);font-size:13px}.top .crumb b{color:var(--ink)}
+.acct{display:flex;align-items:center;gap:10px;font-size:13px}
+.lt{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.lt button{border:0;background:#fff;padding:6px 10px;min-height:36px;cursor:pointer;color:var(--mute);font-weight:600}
+.lt button[aria-pressed=true]{background:var(--pri);color:#fff}
+.av{width:32px;height:32px;border-radius:50%;background:var(--pribg);color:var(--pri);display:grid;place-items:center;font-weight:700}
+.wrap{max-width:1060px;margin:0 auto;padding:20px 24px 40px}
+nav{display:flex;gap:24px;margin:0 0 18px;border-bottom:1px solid var(--line);overflow-x:auto}
+nav button{min-height:44px;border:0;border-bottom:2.5px solid transparent;background:none;color:var(--mute);font-weight:600;cursor:pointer;padding:8px 2px;white-space:nowrap}
+nav button[aria-selected=true]{color:var(--pri);border-bottom-color:var(--pri)}
+nav button .n{display:inline-block;min-width:20px;margin-left:6px;padding:0 6px;border-radius:99px;background:var(--pri);color:#fff;font-size:11.5px}
+h2{font-size:16px;margin:0 0 10px;font-weight:700}
+.sub{color:var(--mute);font-size:13px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin-bottom:16px}
+
+/* decision hero */
+.deal{background:linear-gradient(135deg,var(--navy),#16357a);color:#fff;border-radius:16px;padding:22px 24px;margin-bottom:18px;display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.deal .k{font-size:12px;font-weight:600;color:#9fb6e6;margin-bottom:4px;display:flex;align-items:center;gap:6px}
+.deal .big{font-size:30px;font-weight:800;letter-spacing:-.02em;line-height:1.15}
+.deal .big.red{color:#ff9a9d}
+.deal .d{color:#d6e0f5;font-size:14px;margin-top:4px}
+.deal .ic{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:5px;background:var(--pri);color:#fff;font-size:10px;font-weight:800}
+.deal .r{border-left:1px solid rgba(255,255,255,.15);padding-left:18px}
+
+/* strategy cards */
+.strats{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin-bottom:10px}
+.st{background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:10px;position:relative}
+.st.sel{border-color:var(--pri);box-shadow:0 0 0 3px var(--pribg)}
+.st .tl{display:flex;gap:10px;align-items:center}
+.st .L{flex:none;width:32px;height:32px;border-radius:9px;background:var(--soft);display:grid;place-items:center;font-weight:800;font-size:15px}
+.st.sel .L{background:var(--pri);color:#fff}
+.st h3{margin:0;font-size:15.5px;font-weight:700;line-height:1.3}
+.st .how{font-size:13px;color:var(--mute);margin:0}
+.br{margin:0;padding-left:18px;font-size:12.5px;color:var(--mute);display:grid;gap:2px}.br li::marker{color:var(--pri);font-weight:700}
+.badge{position:absolute;top:-10px;right:14px;background:var(--ok);color:#fff;font-size:11.5px;font-weight:700;border-radius:99px;padding:3px 10px}
+.bar{display:flex;height:10px;border-radius:99px;overflow:hidden;background:var(--soft)}
+.bar i{display:block;height:100%}
+.oc{display:grid;gap:5px;font-size:12.5px}
+.oc div{display:grid;grid-template-columns:10px 1fr auto auto;gap:7px;align-items:center}
+.oc .sw{width:10px;height:10px;border-radius:3px}
+.oc .p{color:var(--mute);font-variant-numeric:tabular-nums}
+.oc .v{font-weight:600;font-variant-numeric:tabular-nums;min-width:62px;text-align:right}
+.st .foot{margin-top:auto;display:flex;justify-content:space-between;align-items:flex-end;gap:8px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:12px}
+.st .ev{font-size:24px;font-weight:800;letter-spacing:-.01em;line-height:1.1}
+.st .ev small{display:block;font-size:11.5px;font-weight:500;color:var(--mute);letter-spacing:0}
+.pill{display:inline-block;font-size:11.5px;font-weight:700;border-radius:99px;padding:3px 9px;margin-top:6px}
+.pill.safe{background:var(--okbg);color:var(--ok)}.pill.risk{background:var(--warnbg);color:var(--brick)}
+.pos{color:var(--ok)}.neg{color:var(--brick)}
+.na{font-size:12.5px;color:var(--mute);margin:0 0 14px}
+.recline{display:flex;gap:10px;align-items:flex-start;background:#fff;border:1px solid var(--line);border-left:4px solid var(--ok);border-radius:10px;padding:12px 14px;margin-bottom:18px;font-size:14px}
+.recline b{color:var(--ok)}
+
+/* timeline */
+.tline{display:grid;gap:0;margin:6px 0 4px}
+.ti{display:grid;grid-template-columns:70px 22px 1fr auto;gap:10px;align-items:start;padding:8px 0}
+.ti .dt{font-size:12.5px;font-weight:600;color:var(--mute);padding-top:2px}
+.ti .nd{width:22px;height:22px;border-radius:50%;background:var(--pribg);color:var(--pri);display:grid;place-items:center;font-size:11px;font-weight:800;position:relative}
+.ti .nd.chk{background:var(--navy);color:#fff}
+.ti .tx{font-size:14px}
+.ti .tx .s2{display:block;font-size:12.5px;color:var(--mute)}
+.ti .ef{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ti.sep{border-top:1px dashed var(--line);margin-top:4px;padding-top:12px}
+
+.btn{min-height:42px;padding:8px 16px;border-radius:9px;border:1px solid var(--line);background:#fff;color:var(--ink);font-weight:600;cursor:pointer}
+.btn.primary{background:var(--pri);border-color:var(--pri);color:#fff}
+.btn.primary:hover{background:var(--pri2)}
+.btn.danger{color:var(--brick)}
+.btn.stop{background:var(--brick);border-color:var(--brick);color:#fff}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12px;color:var(--mute);margin-top:6px}
+.legend i{display:inline-block;width:18px;height:0;border-top:2px solid;vertical-align:middle;margin-right:5px}
+svg text{font:11px Inter,system-ui,sans-serif;fill:var(--mute)}
+.banner{border-radius:10px;padding:12px 14px;margin-bottom:16px;border:1px solid var(--brick);background:var(--warnbg)}
+
+/* review */
+.card{border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:12px;background:#fff}
+.card .head{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center}
+.card h3{margin:0;font-size:15px;display:flex;align-items:center;gap:8px}
+.card .why{font-size:13px;color:var(--mute);margin:6px 0 0}
+.card.check{background:var(--soft)}
+.step{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--pribg);color:var(--pri);font-size:11px;font-weight:800;flex:none}
+.chip{font-size:12px;padding:3px 10px;border-radius:99px;background:var(--amberbg);color:var(--amber);white-space:nowrap;font-weight:600}
+.chip.approved,.chip.sent,.chip.scheduled,.chip.released{background:var(--okbg);color:var(--ok)}
+.chip.standby,.chip.auto{background:var(--pribg);color:var(--pri)}
+.chip.rejected,.chip.cancelled,.chip.held{background:var(--warnbg);color:var(--brick)}
+.wa{background:#e9ddd1;border-radius:12px;padding:10px;margin-top:10px;max-width:520px}
+.wa .msg{background:#dcf8c6;border-radius:10px 10px 10px 3px;padding:9px 11px;white-space:pre-wrap;font-size:13.5px;box-shadow:0 1px 0 rgba(0,0,0,.08)}
+.wa .who{font-size:11px;color:#6b5b4b;margin:0 0 6px 2px;font-weight:600}
+textarea{width:100%;min-height:100px;font:inherit;padding:10px;border-radius:8px;border:1px solid var(--line);background:var(--soft);color:var(--ink);margin-top:8px}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:middle;font-size:13.5px}
+th{font-size:12px;color:var(--mute);font-weight:600;background:var(--soft)}
+td.r,th.r{text-align:right;white-space:nowrap}
+tr.chosen td{background:var(--okbg)}
+.scroll{overflow-x:auto}
+.otp{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px;padding:12px;background:var(--soft);border-radius:10px}
+.otp input{min-height:42px;width:140px;font:inherit;font-size:18px;letter-spacing:.25em;padding:6px 10px;border-radius:8px;border:1px solid var(--line);background:#fff;color:var(--ink)}
+.check{display:flex;gap:10px;align-items:center;min-height:40px;cursor:pointer}
+.check input{width:18px;height:18px;accent-color:var(--pri)}
+
+/* controls */
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+label.ctl{display:block;margin:14px 0}
+label.ctl b{display:flex;justify-content:space-between;font-weight:600}
+input[type=range]{width:100%;min-height:40px;accent-color:var(--pri)}
+select{min-height:42px;font:inherit;padding:6px 10px;border-radius:8px;border:1px solid var(--line);background:#fff;color:var(--ink);width:100%}
+ul.limits{margin:8px 0;padding-left:18px}ul.limits li{margin-bottom:4px}
+.log{font-size:13px;max-height:220px;overflow:auto}
+.log div{padding:6px 0;border-bottom:1px solid var(--line)}
+.note{background:var(--soft);border-radius:10px;padding:11px 14px;font-size:13.5px}
+.foot-note{font-size:12px;color:var(--mute);margin-top:18px}
+
+@media (max-width:900px){.side{display:none}.wrap{padding:16px}.top{padding:10px 16px}}
+@media (max-width:720px){.grid2,.deal{grid-template-columns:1fr}.deal .r{border-left:0;border-top:1px solid rgba(255,255,255,.15);padding:14px 0 0}}
+@media (max-width:560px){.top .crumb{display:none}.deal .big{font-size:25px}.ti{grid-template-columns:52px 22px 1fr auto;gap:8px}.hm{display:none}th,td{padding:8px 5px;font-size:13px}}
+@media (prefers-reduced-motion:no-preference){.flash{animation:fl .6s}@keyframes fl{from{background:var(--okbg)}to{background:transparent}}}
+
+/* ---------- premium layer ---------- */
+body{background:#f3f6fb}
+.side{display:flex;flex-direction:column;gap:2px;width:236px;padding:20px 14px}
+.side .grp{font-size:10.5px;font-weight:700;letter-spacing:.08em;color:#6f82ab;margin:18px 10px 6px;text-transform:uppercase}
+:lang(hi) .side .grp{letter-spacing:0}
+.sv{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:0;background:none;color:#b8c6e3;font-weight:600;font-size:13.5px;padding:10px 12px;border-radius:9px;cursor:pointer;min-height:42px}
+.sv:hover{background:#12285a}
+.sv.on{background:#1b3a7a;color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.06)}
+.sv .ico,.side a .ico{width:16px;text-align:center;opacity:.8;font-size:12px}
+.sv .cnt{margin-left:auto;background:var(--pri);color:#fff;border-radius:99px;font-size:11px;padding:0 7px;line-height:18px}
+.side a{padding:8px 12px;color:#7f92ba;font-size:13px}
+.merch{margin-top:auto;background:#12285a;border-radius:12px;padding:12px 14px;color:#fff;font-size:13px;display:grid;gap:2px}
+.merch span{color:#9fb0d4;font-size:12px}
+.aitag{font-size:10.5px;background:var(--pri);color:#fff;border-radius:5px;padding:1px 6px;font-weight:700;margin-left:4px}
+.mtabs{display:none}
+.ph{margin:6px 0 20px}
+.eb{font-size:11.5px;font-weight:700;letter-spacing:.07em;color:var(--pri);text-transform:uppercase}
+:lang(hi) .eb{letter-spacing:0}
+.ph h1{font-size:34px;font-weight:800;letter-spacing:-.025em;margin:4px 0 4px;line-height:1.15}
+.psub{color:var(--mute);font-size:13.5px}
+h2.sec{font-size:19px;font-weight:750;letter-spacing:-.01em;margin:0 0 12px}
+.panel{border-radius:16px;padding:22px 24px;box-shadow:0 1px 2px rgba(15,23,42,.04),0 6px 24px rgba(15,23,42,.04)}
+/* deal */
+.deal{background:linear-gradient(135deg,#0a1a40,#10265a);padding:18px;gap:14px;border-radius:18px;box-shadow:0 14px 40px rgba(11,29,69,.25)}
+.deal .bx{border-radius:13px;padding:18px 20px}
+.deal .bx.o{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08)}
+.deal .bx.r{background:rgba(229,72,77,.13);border:1px solid rgba(229,72,77,.25)}
+.deal .k{text-transform:uppercase;letter-spacing:.07em;font-size:11px}
+:lang(hi) .deal .k{letter-spacing:0}
+.deal .bx.o .k{color:#5fe3a1}.deal .bx.r .k{color:#ff9a9d}
+.deal .big{font-size:36px;margin-top:6px}
+.deal .bx.o .big{color:#5fe3a1}
+.deal .r{border:0;padding:18px 20px}
+/* strategy cards */
+.strats{gap:14px}
+.st{border-radius:16px;padding:18px;box-shadow:0 1px 2px rgba(15,23,42,.04);transition:box-shadow .2s,border-color .2s}
+.st:hover{box-shadow:0 8px 26px rgba(15,23,42,.08)}
+.st.sel{border-color:var(--pri);box-shadow:0 0 0 4px #dbe8ff,0 8px 26px rgba(47,123,245,.12)}
+.st .head2{display:flex;align-items:center;gap:8px}
+.st .L{width:28px;height:28px;border-radius:8px;font-size:13px}
+.st .ap{font-size:11.5px;font-weight:700;color:var(--ok);background:var(--okbg);border-radius:7px;padding:3px 8px}
+.st h3{font-size:16.5px;margin-top:2px}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tile{background:var(--soft);border-radius:10px;padding:10px 12px}
+.tile small{display:block;font-size:11.5px;color:var(--mute);font-weight:600}
+.tile b{font-size:21px;font-weight:800;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+.choose{width:100%;min-height:44px;border-radius:10px;border:0;background:var(--pribg);color:var(--pri2);font-weight:700;cursor:pointer}
+.choose:hover{background:#dbe8ff}
+.choose.on{background:#dbe8ff;color:var(--pri2);cursor:default}
+.recline{border-radius:12px;background:var(--okbg);border:1px solid #bfe6cf;border-left:4px solid var(--ok);font-weight:500}
+/* route */
+.rs{background:#fff;border:1px solid var(--line);box-shadow:0 1px 2px rgba(15,23,42,.04)}
+.rs .n{background:var(--navy)}
+.leaf{box-shadow:0 1px 2px rgba(15,23,42,.04)}
+.btn.wide{width:100%;min-height:48px;margin-top:16px;font-size:15px;border-radius:11px}
+.btn.primary{box-shadow:0 6px 16px rgba(47,123,245,.25)}
+/* review */
+.rgrid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:18px;align-items:start}
+.stratTag{display:inline-block;background:var(--pribg);color:var(--pri2);font-weight:700;font-size:12.5px;border-radius:8px;padding:6px 10px;margin-bottom:12px}
+.card{border-radius:16px;box-shadow:0 1px 2px rgba(15,23,42,.04)}
+.shoplist{display:grid;margin-top:10px}
+.sh{display:grid;grid-template-columns:28px 1fr auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.sh:last-child{border-bottom:0}
+.sh .nm{font-weight:600;font-size:13.5px}
+.sh .meta{font-size:12px;color:var(--mute)}
+.sh .rt{text-align:right;font-variant-numeric:tabular-nums;font-weight:700;font-size:13.5px}
+.dc{display:inline-block;margin-top:3px;font-size:11px;font-weight:700;border-radius:6px;padding:2px 7px;background:var(--soft);color:var(--mute)}
+.dc.ask{background:var(--okbg);color:var(--ok)}.dc.skip{background:var(--warnbg);color:var(--brick)}
+.sh.off .nm{color:var(--mute);text-decoration:line-through}
+/* rules */
+.cgrid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:18px;align-items:start}
+.rule{background:var(--soft);border-radius:12px;padding:14px;margin-bottom:10px}
+.rh{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px;gap:8px}
+.rh span{color:var(--pri2);font-weight:700}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px}
+.seg button{min-height:40px;border:0;border-radius:9px;background:#e6edf8;color:#33476f;font-weight:700;cursor:pointer}
+.seg button.on{background:var(--pri2);color:#fff;box-shadow:0 4px 12px rgba(26,95,214,.25)}
+.rn{font-size:12px;color:var(--mute);margin-top:8px}
+.rule.tg{display:flex;justify-content:space-between;align-items:center;gap:10px;font-weight:600}
+.tog{width:48px;height:28px;border-radius:99px;border:0;background:#c8d2e3;position:relative;cursor:pointer;flex:none}
+.tog:after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:left .15s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.tog[aria-checked=true]{background:var(--ok)}.tog[aria-checked=true]:after{left:23px}
+.live{background:var(--okbg);border:1px solid #bfe6cf;border-radius:12px;padding:12px 14px;font-size:13.5px;margin-top:6px}
+.live:before{content:"✦ LIVE SUMMARY";display:block;font-size:10.5px;font-weight:800;color:var(--ok);letter-spacing:.06em;margin-bottom:3px}
+:lang(hi) .live:before{content:"✦ लाइव सार";letter-spacing:0}
+ul.limits{list-style:none;padding:0}ul.limits li{padding-left:24px;position:relative;margin-bottom:8px}
+ul.limits li:before{content:"✓";position:absolute;left:0;color:var(--ok);font-weight:800}
+@media (max-width:900px){.side{display:none}.mtabs{display:flex}.ph h1{font-size:26px}.rgrid,.cgrid{grid-template-columns:1fr}}
+@media (max-width:560px){.deal{padding:12px}.deal .big{font-size:28px}.seg{grid-auto-flow:row;grid-template-columns:repeat(3,1fr)}}
+
+/* ---------- simple merchant view ---------- */
+.mainc{background:#fff;border:2px solid var(--pri);border-radius:18px;padding:22px 24px;margin-bottom:14px;box-shadow:0 0 0 4px #dbe8ff,0 10px 30px rgba(47,123,245,.1)}
+.mainc.alt{border-color:#c9d3e3;box-shadow:0 6px 20px rgba(15,23,42,.06)}
+.mainc .tag2{display:inline-block;font-size:12px;font-weight:800;border-radius:7px;padding:3px 9px;background:var(--okbg);color:var(--ok);margin-bottom:8px}
+.mainc .tag2.alt{background:var(--amberbg);color:var(--amber)}
+.mainc h2{font-size:24px;font-weight:800;letter-spacing:-.015em;margin:0 0 6px}
+.mainc .say{font-size:16px;margin:0 0 16px;color:var(--ink)}
+.mainc .say b.g{color:var(--ok)}.mainc .say b.r{color:var(--brick)}
+.ms{display:grid;gap:10px;margin-bottom:16px}
+.ms div{display:grid;grid-template-columns:30px 1fr;gap:10px;align-items:start;font-size:14.5px}
+.ms span.k{width:28px;height:28px;border-radius:50%;background:var(--pribg);color:var(--pri2);display:grid;place-items:center;font-weight:800;font-size:13px}
+.mainc .also2{font-size:13.5px;color:var(--mute);border-top:1px dashed var(--line);padding-top:12px;margin-bottom:14px}
+.mainc .also2 b{color:var(--ok)}
+.mainc .btns{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.mainc .btns .btn.primary{min-height:48px;padding:10px 26px;font-size:15px;border-radius:11px}
+details.more{background:#fff;border:1px solid var(--line);border-radius:14px;margin-bottom:12px;box-shadow:0 1px 2px rgba(15,23,42,.04)}
+details.more>summary{cursor:pointer;list-style:none;padding:16px 20px;font-weight:700;font-size:15px;display:flex;justify-content:space-between;align-items:center;min-height:52px}
+details.more>summary::-webkit-details-marker{display:none}
+details.more>summary:after{content:"+";font-size:20px;color:var(--pri);font-weight:600}
+details.more[open]>summary:after{content:"–"}
+.moreIn{padding:0 20px 18px}
+.opt{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.opt:last-child{border-bottom:0}
+.opt b{font-size:14.5px}.opt .d{font-size:13px;color:var(--mute)}
+.ownrow{display:flex;gap:8px;align-items:stretch}
+.ownrow textarea{margin:0;min-height:64px;flex:1}
+.btn.mic{min-width:56px;font-size:20px}
+.btn.mic.on{background:var(--brick);border-color:var(--brick);color:#fff}
+.exb{border:1px dashed var(--line);background:var(--soft);border-radius:99px;padding:6px 12px;font-size:12.5px;cursor:pointer;color:var(--ink);min-height:34px}
+.understood{background:var(--soft);border-radius:12px;padding:12px 14px;margin-top:6px}
+.ogrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px 14px}
+.ogrid label{font-size:12.5px;color:var(--mute);display:grid;gap:4px}
+.ogrid label.check{display:flex;color:var(--ink);font-size:13.5px}
+.ogrid select{min-height:38px}
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cmp>div{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:#fff}
+.cmp h4{margin:0 0 6px;font-size:13px;color:var(--mute)}
+.cmp .big{font-size:22px;font-weight:800}
+.cmp ul{margin:6px 0 0;padding-left:18px;font-size:13px}
+.verdict{margin-top:10px;border-radius:10px;padding:10px 12px;font-size:14px}
+.verdict.good{background:var(--okbg);color:var(--ok)}.verdict.meh{background:var(--amberbg);color:var(--amber)}.verdict.bad{background:var(--warnbg);color:var(--brick)}
+@media (max-width:560px){.cmp{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="gate" id="gate">
+ <div class="box">
+  <div class="mark">AI</div>
+  <h1>Which language are you comfortable in?</h1>
+  <p>आप किस भाषा में सहज हैं?</p>
+  <div class="langs"><button id="pickEn">English</button><button id="pickHi">हिंदी</button></div>
+ </div>
+</div>
+
+<div class="app">
+<aside class="side" aria-label="Main menu">
+ <div class="brand"><span class="lg">X</span><span data-t="bank"></span></div>
+ <div class="grp" data-t="gWork"></div>
+ <button class="sv" data-v="plan"><span class="ico">◆</span><span data-t="tab1"></span></button>
+ <button class="sv" data-v="review"><span class="ico">✓</span><span data-t="tab2"></span><span class="cnt" id="pendS"></span></button>
+ <button class="sv" data-v="ctl"><span class="ico">≡</span><span data-t="tab3"></span></button>
+ <div class="grp" data-t="gBank"></div>
+ <a href="#" class="dis"><span class="ico">·</span><span data-t="m2"></span></a>
+ <a href="#" class="dis"><span class="ico">·</span><span data-t="m3"></span></a>
+ <a href="#" class="dis"><span class="ico">·</span><span data-t="m4"></span></a>
+ <a href="#" class="dis"><span class="ico">·</span><span data-t="m5"></span></a>
+ <div class="merch"><b>Annapurna Foods</b><span data-t="merchSub"></span></div>
+</aside>
+<main>
+<div class="top"><div class="crumb"><span data-t="bank"></span> / <b>Working Capital Brain</b> <span class="aitag">AI</span></div>
+ <div class="acct"><div class="lt" role="group" aria-label="Language"><button id="lEn" aria-pressed="true">EN</button><button id="lHi" aria-pressed="false">हिं</button></div><span class="av">AF</span></div></div>
+<div class="wrap">
+<div id="pausedBanner" class="banner hidden"><b data-t="paused"></b> <button class="btn" id="resumeBtn" style="margin-left:8px" data-t="resume"></button></div>
+<nav role="tablist" class="mtabs">
+ <button role="tab" id="tab-plan" aria-selected="true" data-v="plan" data-t="tab1"></button>
+ <button role="tab" id="tab-review" aria-selected="false" data-v="review"><span data-t="tab2"></span><span class="n" id="pendN"></span></button>
+ <button role="tab" id="tab-ctl" aria-selected="false" data-v="ctl" data-t="tab3"></button>
+</nav>
+<div class="ph"><div class="eb" id="eb"></div><h1 id="ptitle"></h1><div class="psub" id="psub"></div></div>
+
+<section id="v-plan">
+ <div class="deal" id="deal"></div>
+ <div id="strats"></div>
+ <details class="more" id="optsBox">
+  <summary id="optsSum"></summary>
+  <div class="moreIn"><div id="otherOpts"></div><p class="na" id="naList"></p><div class="recline" id="rec"></div></div>
+ </details>
+ <details class="more" id="ownBox">
+  <summary data-t="ownH"></summary>
+  <div class="moreIn">
+   <div class="psub" data-t="ownSub" style="margin-bottom:10px"></div>
+   <div class="ownrow"><textarea id="ownText" rows="2"></textarea><button class="btn mic" id="micBtn" aria-label="Speak your plan">🎙</button></div>
+   <div class="row" style="margin:8px 0 4px" id="ownEx"></div>
+   <div class="understood">
+    <div class="sub" style="font-weight:700;margin-bottom:8px" data-t="ownGot"></div>
+    <div class="ogrid">
+     <label><span data-t="oShops"></span><select id="oShops"><option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option></select></label>
+     <label><span data-t="oPct"></span><select id="oPct"><option value="0.005">0.5%</option><option value="0.01">1%</option><option value="0.02">2%</option></select></label>
+     <label><span data-t="oMode"></span><select id="oMode"><option value="wait" data-t="mWait"></option><option value="now" data-t="mNow"></option><option value="skip" data-t="mSkip"></option></select></label>
+     <label><span data-t="oSup"></span><select id="oSup"><option value="no" data-t="sNo"></option><option value="first" data-t="sFirst"></option><option value="last" data-t="sLast"></option></select></label>
+     <label class="check"><input type="checkbox" id="oCredit"> <span data-t="oCredit"></span></label>
+     <label class="check"><input type="checkbox" id="oPart"> <span data-t="oPart"></span></label>
+    </div>
+   </div>
+   <button class="btn primary" id="ownCheck" data-t="ownBtn" style="margin-top:10px"></button>
+   <div id="ownOut" style="margin-top:12px"></div>
+  </div>
+ </details>
+ <details class="more" id="routeBox">
+  <summary id="planTitle"></summary>
+  <div class="moreIn"><div class="psub" style="margin:0 0 10px" data-t="routeSub"></div><div class="route" id="route"></div></div>
+ </details>
+ <details class="more" id="cashBox">
+  <summary data-t="cashH"></summary>
+  <div class="moreIn"><div class="psub" data-t="cashSub"></div><div id="chart"></div>
+  <div class="legend"><span><i style="border-color:var(--pri);border-top-width:3px"></i><span data-t="lgPlan"></span></span><span><i style="border-color:var(--brick);border-top-style:dashed"></i><span data-t="lgNaive"></span></span><span><i style="border-color:var(--brick)"></i><span data-t="lgBuf"></span></span></div></div>
+ </details>
+</section>
+
+<section id="v-review" class="hidden">
+ <div class="rgrid">
+  <div>
+   <div class="stratTag" id="stratTag"></div>
+   <div id="cards"></div>
+  </div>
+  <div>
+   <div class="panel">
+    <h2 class="sec" data-t="shopsH"></h2>
+    <div class="psub" data-t="shopsSub"></div>
+    <div id="shopList" class="shoplist"></div>
+   </div>
+   <div class="panel">
+    <h2 class="sec" data-t="simH"></h2>
+    <div class="row"><button class="btn primary" id="simBtn" data-t="simBtn"></button><button class="btn" id="resetBtn" data-t="resetBtn"></button></div>
+    <div id="simOut" style="margin-top:12px"></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section id="v-ctl" class="hidden">
+ <div class="cgrid">
+  <div class="panel">
+   <h2 class="sec" data-t="rulesH2"></h2>
+   <div class="rule"><div class="rh"><b data-t="rBuf"></b><span id="bufferVal"></span></div><div class="seg" id="segBuffer"></div><div class="rn" data-t="rBufN"></div></div>
+   <div class="rule"><div class="rh"><b data-t="rCap"></b><span id="capVal"></span></div><div class="seg" id="segCap"></div><div class="rn" data-t="rCapN"></div></div>
+   <div class="rule"><div class="rh"><b data-t="rCredit"></b><span id="creditVal"></span></div><div class="seg" id="segCredit"></div><div class="rn" data-t="rCreditN"></div></div>
+   <div class="rule"><div class="rh"><b data-t="rRisk"></b><span id="riskVal"></span></div><div class="seg" id="segRisk"></div><div class="rn" data-t="rRiskN"></div></div>
+   <div class="rule tg"><span data-t="rShops"></span><button class="tog" id="cShops" role="switch"></button></div>
+   <div class="rule tg"><span data-t="rSupp"></span><button class="tog" id="cSupp" role="switch"></button></div>
+   <div class="live" id="ruleEffect"></div>
+  </div>
+  <div>
+   <div class="panel">
+    <h2 class="sec" data-t="limitsH"></h2>
+    <ul class="limits"><li data-t="l1"></li><li data-t="l2"></li><li data-t="l3"></li><li data-t="l4"></li></ul>
+   </div>
+   <div class="panel">
+    <h2 class="sec" data-t="stopH"></h2>
+    <div class="psub" style="margin-bottom:10px" data-t="stopSub"></div>
+    <button class="btn stop wide" id="stopBtn"></button>
+   </div>
+   <div class="panel">
+    <h2 class="sec" data-t="logH"></h2>
+    <div class="log" id="log"></div>
+   </div>
+  </div>
+ </div>
+</section>
+<p class="foot-note" data-t="foot"></p>
+</div>
+</main>
+</div>
+
+<script>
+// Working Capital Brain: forecast + decision engine (amounts in rupees)
+const START = new Date(2027, 0, 8); // Fri 8 Jan 2027, illustrative
+const DAYS = 30;
+const L = 100000;
+const dayOf = (m, d) => Math.round((new Date(2027, m, d) - START) / 864e5);
+const fmtDate = i => { const d = new Date(START.getTime() + i * 864e5); return d.getDate() + ' ' + d.toLocaleString('en-GB', { month: 'short' }); };
+
+const OPENING = 8.3 * L;
+const online = i => { const wd = new Date(START.getTime() + i * 864e5).getDay(); return (wd === 0 || wd === 6) ? 0.20 * L : 0.34 * L; };
+const fixed = [
+  { day: dayOf(0, 12), amt: -0.8 * L, name: 'Warehouse rent' },
+  { day: dayOf(0, 18), amt: -3.4 * L, name: 'Salaries' },
+  { day: dayOf(0, 19), amt: -2.0 * L, name: 'GST (GSTR-3B)' },
+  { day: dayOf(0, 30), amt: -1.2 * L, name: "Other supplier bills" },
+];
+const suppliers = [
+  { id: 'pack', name: 'Shree Packaging', size: 'Small enterprise', amt: 1.6 * L, due: dayOf(0, 16), disc: 0.01, by: dayOf(0, 10), msme: true },
+  { id: 'oil', name: 'Kota Oil Mill', size: 'Small enterprise', amt: 2.4 * L, due: dayOf(1, 4), disc: 0.02, by: dayOf(0, 15), msme: true },
+  { id: 'cour', name: 'BlueLine Logistics', size: 'Large company', amt: 1.5 * L, due: dayOf(0, 22), disc: 0, msme: false, extDays: 6 },
+  { id: 'spice', name: 'Rathi Spices', size: 'Micro enterprise', amt: 1.2 * L, due: dayOf(0, 24), disc: 0, msme: true },
+];
+// shops: amount owed, usual payment day, chance they accept a 1% early-pay offer, status
+const shops = [
+  { id: 's1', name: 'Sharma Kirana', city: 'Jaipur', amt: 0.6 * L, pay: dayOf(0, 27), cycle: 'Pays on day 29–30', p: 0.80, st: 'ok', note: 'Took an early-pay offer in Oct' },
+  { id: 's2', name: 'Gupta General Store', city: 'Ajmer', amt: 0.5 * L, pay: dayOf(0, 27), cycle: 'Pays on day 28–30', p: 0.75, st: 'ok', note: 'Steady payer, cash-rich in festive months' },
+  { id: 's3', name: 'Jain Provision', city: 'Jaipur', amt: 0.5 * L, pay: dayOf(0, 28), cycle: 'Pays on day 30', p: 0.70, st: 'ok', note: 'Often pays the same day a link is sent' },
+  { id: 's4', name: 'Agarwal Mart', city: 'Kota', amt: 0.4 * L, pay: dayOf(0, 28), cycle: 'Pays on day 29–31', p: 0.65, st: 'ok', note: 'Opens payment links quickly' },
+  { id: 's5', name: 'Khandelwal Traders', city: 'Tonk', amt: 0.45 * L, pay: dayOf(0, 29), cycle: 'Pays on day 30–33', p: 0.45, st: 'ok', note: 'Ignored one offer, accepted one' },
+  { id: 's6', name: 'Mehta Supermart', city: 'Jaipur', amt: 0.7 * L, pay: dayOf(0, 15), cycle: 'Pays on day 10–14', p: 0.9, st: 'early', note: 'Already pays early: a discount would be wasted' },
+  { id: 's7', name: 'Verma Stores', city: 'Bundi', amt: 0.5 * L, pay: dayOf(1, 6) + 20, cycle: 'Pays on day 45–55', p: 0.15, st: 'short', note: 'Running short of cash: pressing them risks the relationship' },
+  { id: 's8', name: 'Singh Bros', city: 'Alwar', amt: 0.3 * L, pay: dayOf(0, 31) + 1, cycle: 'Pays on day 31–35', p: 0.2, st: 'low', note: 'Never responded to an offer' },
+];
+const ALL_RECEIVABLES = 15 * L;
+
+function balances(plan) {
+  const f = Array(DAYS).fill(0);
+  for (let i = 0; i < DAYS; i++) f[i] += online(i);
+  fixed.forEach(e => { if (e.day >= 0 && e.day < DAYS) f[e.day] += e.amt; });
+  suppliers.forEach(s => {
+    let d = s.due;
+    if (plan.early && plan.early[s.id] != null) d = plan.early[s.id];
+    if (plan.ext && plan.ext[s.id]) d += plan.ext[s.id];
+    if (d >= 0 && d < DAYS) f[d] -= s.amt;
+  });
+  shops.forEach(s => {
+    const d = plan.shop && plan.shop[s.id] != null ? plan.shop[s.id] : s.pay;
+    if (d >= 0 && d < DAYS) f[d] += s.amt;
+  });
+  if (plan.credit) { f[plan.credit.from] += plan.credit.amt; if (plan.credit.to < DAYS) f[plan.credit.to] -= plan.credit.amt; }
+  let b = OPENING; return f.map(x => (b += x));
+}
+
+function gapInfo(bal, buffer, ref) {
+  let max = 0, start = -1, end = -1;
+  bal.forEach((b, i) => { const d = Math.max(0, buffer - b) - (ref ? Math.max(0, buffer - ref[i]) : 0); if (d > 1) { if (d > max) max = d; if (start < 0) start = i; end = i; } });
+  return { short: max, start, end, days: start < 0 ? 0 : end - start + 1 };
+}
+const r100 = x => Math.round(x / 100) * 100;
+
+// settings: buffer, cap, creditHeadroom, creditRate, contactShops, contactSuppliers, excluded, riskLimit, choice
+const BACKUP_P = 0.6;
+const PART_P = 0.7; // chance the discounting supplier accepts part now (with discount on that part), rest on the due date
+function enumerate(pick, pct) {
+  // every combination of which shops accept, with its probability
+  const out = [];
+  const n = pick.length;
+  for (let m = 0; m < (1 << n); m++) {
+    let p = 1, got = 0, cost = 0, yes = [];
+    pick.forEach((x, i) => { if (m & (1 << i)) { p *= x.pa; got += x.amt * (1 - pct); cost += x.amt * pct; yes.push(x.id); } else p *= 1 - x.pa; });
+    out.push({ p, got, cost, yes });
+  }
+  return out;
+}
+function bucket(list) { // merge outcomes into labelled rows
+  const m = {};
+  list.forEach(o => { if (o.p <= 1e-9) return; const k = o.key; if (!m[k]) m[k] = { key: k, p: 0, w: 0, wb: 0, wd: 0, wi: 0, wc: 0, bad: !!o.bad }; m[k].p += o.p; m[k].w += o.p * o.profit; m[k].wb += o.p * (o.borrow || 0); m[k].wd += o.p * (o.dc || 0); m[k].wi += o.p * (o.ic || 0); m[k].wc += o.p * (o.cc || 0); m[k].wpt = (m[k].wpt || 0) + o.p * (o.part || 0); m[k].wpd = (m[k].wpd || 0) + o.p * (o.pd || 0); });
+  const ord = { cover: 0, credit: 1, backup: 2, nosup: 2, part: 3, hold: 4, short: 4 };
+  return Object.values(m).map(x => ({ key: x.key, p: x.p, bad: x.bad, profit: r100(x.w / x.p), borrow: Math.round(x.wb / x.p / 1000) * 1000, dc: r100(x.wd / x.p), ic: Math.round(x.wi / x.p / 10) * 10, cc: r100(x.wc / x.p), part: Math.round((x.wpt || 0) / x.p / 1000) * 1000, pd: r100((x.wpd || 0) / x.p) })).sort((a, b) => ord[a.key] - ord[b.key]);
+}
+// after the shops have paid what they will, cover what is still missing, lever by lever
+function cover(need, order, st, g, backup) {
+  let br = [{ p: 1, need, ic: 0, sup: 0, borrow: 0, supOk: 0 }];
+  for (const lv of order) {
+    const nb = [];
+    br.forEach(b => {
+      if (b.need <= 1) { nb.push(b); return; }
+      if (lv === 'credit') { const a = Math.min(st.creditHeadroom, b.need); nb.push({ ...b, need: b.need - a, ic: b.ic + a * st.creditRate * g.days / 365, borrow: b.borrow + a }); }
+      else if (lv === 'sup' && backup) { nb.push({ ...b, p: b.p * BACKUP_P, need: Math.max(0, b.need - backup.amt), sup: 1, supOk: 1 }); nb.push({ ...b, p: b.p * (1 - BACKUP_P), sup: 1 }); }
+      else nb.push(b);
+    });
+    br = nb;
+  }
+  return br;
+}
+const GOODWILL = 1000; // what one "please wait" request to a supplier costs in goodwill, in rupees (our estimate)
+function planFor(key, st, s, g, S, value, pick, pct, backup) {
+  const crunchCost = sh => r100(sh * 0.03 + 500);
+  const combos = enumerate(pick, pct);
+  const rows = [];
+  let supAsk = 0;
+  if (key === 'wait') {
+    // supplier asked first (on day 1, together with the shops); then credit for the rest
+    combos.forEach(c => cover(S - c.got, ['sup', 'credit'], st, g, backup).forEach(f => {
+      const p = c.p * f.p; supAsk += p;
+      if (f.need > 1) {
+        if (st.partial !== false) { const full = s.amt * (1 - s.disc), part = Math.max(0, full - f.need), pd = part / (1 - s.disc) * s.disc;
+          rows.push({ key: 'part', p: p * PART_P, profit: pd - c.cost - f.ic, dc: c.cost, ic: f.ic, borrow: f.borrow, part: r100(part / (1 - s.disc)), pd: r100(pd) });
+          rows.push({ key: 'hold', p: p * (1 - PART_P), profit: -c.cost, dc: c.cost }); }
+        else rows.push({ key: 'hold', p, profit: -c.cost, dc: c.cost });
+      }
+      else rows.push({ key: f.supOk ? 'backup' : 'nosup', p, profit: value - c.cost - f.ic, dc: c.cost, ic: f.ic, borrow: f.borrow });
+    }));
+  } else {
+    combos.forEach(c => cover(S - c.got, key === 'ask' ? ['credit'] : ['credit', 'sup'], st, g, backup).forEach(f => {
+      const p = c.p * f.p; supAsk += p * f.sup;
+      if (f.need > 1) {
+        if (key === 'ask' && st.partial !== false) {
+          // offer the mill the part we can pay now, with the discount on that part; the rest on the due date
+          const full = s.amt * (1 - s.disc), part = Math.max(0, full - f.need), pd = part / (1 - s.disc) * s.disc;
+          rows.push({ key: 'part', p: p * PART_P, profit: pd - c.cost - f.ic, dc: c.cost, ic: f.ic, borrow: f.borrow, part: r100(part / (1 - s.disc)), pd: r100(pd) });
+          rows.push({ key: 'hold', p: p * (1 - PART_P), profit: -c.cost, dc: c.cost });
+        } else if (key === 'ask') rows.push({ key: 'hold', p, profit: -c.cost, dc: c.cost });
+        else rows.push({ key: 'short', p, profit: value - c.cost - f.ic - crunchCost(f.need), bad: true, dc: c.cost, ic: f.ic, cc: crunchCost(f.need) });
+      } else rows.push({ key: f.sup ? 'backup' : (f.borrow > 1 ? 'credit' : 'cover'), p, profit: value - c.cost - f.ic, dc: c.cost, ic: f.ic, borrow: f.borrow });
+    }));
+  }
+  const o = bucket(rows);
+  return { key, outcomes: o, ev: r100(o.reduce((t, x) => t + x.p * x.profit, 0)), risk: o.filter(x => x.bad).reduce((t, x) => t + x.p, 0), sup: +supAsk.toFixed(3), pick, available: true };
+}
+function strategiesFor(st, s, g, S, value, elig, pct, backup) {
+  const out = [];
+  const shopsOk = st.contactShops && st.cap > 0 && elig.length > 0;
+  const best = key => { // the brain picks how many shops to ask: the number with the best score
+    let b = null;
+    for (let k = key === 'wait' ? 0 : 1; k <= elig.length; k++) {
+      const pl = planFor(key, st, s, g, S, value, elig.slice(0, k), pct, backup);
+      const sc = pl.ev - GOODWILL * pl.sup;
+      if (!b || sc > b.sc + 1) b = { ...pl, sc };
+    }
+    return b;
+  };
+  if (shopsOk) { out.push(best('ask')); }
+  else out.push({ key: 'ask', outcomes: [], ev: 0, risk: 0, sup: 0, available: false, why: !st.contactShops ? 'shopsOff' : 'cap0' });
+  if (backup && shopsOk) out.push(best('wait'));
+  else if (backup) out.push(planFor('wait', st, s, g, S, value, [], pct, backup));
+  if (shopsOk) out.push(best('pay'));
+  const credCost = r100(S * st.creditRate * g.days / 365);
+  if (st.creditHeadroom >= S) out.push({ key: 'credit', outcomes: [{ key: 'c', p: 1, profit: value - credCost, borrow: S, dc: 0, ic: credCost, cc: 0 }], ev: value - credCost, risk: 0, sup: 0, pick: [], available: true });
+  else out.push({ key: 'credit', outcomes: [], ev: 0, risk: 0, sup: 0, available: false, why: 'credit' });
+  out.push({ key: 'skip', outcomes: [{ key: 's', p: 1, profit: 0 }], ev: 0, risk: 0, sup: 0, pick: [], available: true });
+  out.forEach(x => { x.ev = x.ev || 0; x.score = x.ev - GOODWILL * (x.sup || 0); x.pick = x.pick || []; });
+  let li = 0; out.forEach(x => { x.letter = x.available ? 'ABCDEF'[li++] : '–'; });
+  const ok = out.filter(x => x.available && x.risk <= st.riskLimit + 1e-9).sort((a, b) => b.score - a.score || (a.key === 'skip' ? -1 : 1));
+  // a risky plan must score clearly more (₹1,000+) than the best safe plan
+  const safe = ok.filter(x => x.risk === 0)[0];
+  let top = ok[0];
+  if (top.risk > 0 && safe && top.score - safe.score < 1000) top = safe;
+  const rec = top.score > 0 ? top.key : 'skip';
+  return { list: out, rec };
+}
+
+function decide(st) {
+  const plan = { early: {}, ext: {}, shop: {}, credit: null };
+  const steps = [];
+  const offers = suppliers.filter(s => s.disc > 0).sort((a, b) => (b.disc / (b.due - b.by)) - (a.disc / (a.due - a.by)));
+  for (const s of offers) {
+    const value = r100(s.amt * s.disc);
+    const annual = Math.round(s.disc / (1 - s.disc) * 365 / (s.due - s.by) * 100);
+    const trial = JSON.parse(JSON.stringify(plan)); trial.early[s.id] = s.by;
+    const g = gapInfo(balances(trial), st.buffer, balances(plan));
+    const step = { supplier: s, value, annual, gap: g };
+    if (g.days === 0) { Object.assign(plan, trial); step.choice = 'take'; step.ev = value; steps.push(step); continue; }
+    const S = Math.ceil(g.short / 1000) * 1000;
+    const pct = Math.min(st.cap, 0.01) || 0.01;
+    const scale = Math.min(st.cap, 0.01) / 0.01;
+    const elig = shops.filter(x => x.st === 'ok' && !st.excluded[x.id] && plan.shop[x.id] == null && x.pay >= g.start)
+      .map(x => ({ ...x, pa: +(x.p * (0.4 + 0.6 * scale)).toFixed(3) })).sort((a, b) => b.pa - a.pa);
+    const back = suppliers.find(x => !x.msme && x.extDays && x.due >= g.start && x.due <= g.end);
+    const backup = back && st.contactSuppliers ? back : null;
+    const strat = strategiesFor(st, s, g, S, value, elig, pct, backup);
+    const avail = strat.list.filter(x => x.available).map(x => x.key);
+    const chosen = st.choice && avail.includes(st.choice) ? st.choice : strat.rec;
+    const ch = strat.list.find(x => x.key === chosen);
+    Object.assign(step, { S, pct, pick: ch.pick, backup, strategies: strat.list, rec: strat.rec, chosen, choice: chosen });
+    step.ev = ch.ev; step.risk = ch.risk;
+    const rest = Math.max(0, S - ch.pick.reduce((t, x) => t + x.amt * (1 - pct), 0));
+    if (chosen === 'ask' || chosen === 'wait') { plan.early[s.id] = s.by; ch.pick.forEach(x => plan.shop[x.id] = Math.max(1, s.by - 3)); if (chosen === 'wait') plan.ext[backup.id] = backup.extDays; else if (rest > 1) plan.credit = { amt: Math.min(rest, st.creditHeadroom), from: g.start, to: g.end + 1 }; }
+    if (chosen === 'pay') { plan.early[s.id] = s.by; ch.pick.forEach(x => plan.shop[x.id] = Math.max(1, g.start - 1)); if (rest > 1) plan.credit = { amt: Math.min(rest, st.creditHeadroom), from: g.start, to: g.end + 1 }; }
+    if (chosen === 'credit') { plan.early[s.id] = s.by; plan.credit = { amt: S, from: g.start, to: g.end + 1 }; }
+    steps.push(step);
+  }
+  const bal = balances(plan);
+  const naive = (() => { const p = { early: {} }; offers.forEach(s => p.early[s.id] = s.by); return balances(p); })();
+  const base = balances({});
+  const possible = offers.reduce((t, s) => t + r100(s.amt * s.disc), 0);
+  const expected = steps.reduce((t, s) => t + s.ev, 0);
+  return { plan, steps, bal, naive, base, possible, expected, baseGap: gapInfo(base, st.buffer) };
+}
+function rs(x) { return '₹' + Math.round(x).toLocaleString('en-IN'); }
+
+if (typeof module !== 'undefined') module.exports = { decide, balances, gapInfo, shops, suppliers, fmtDate, DAYS, rs, L };
+
+// ---- score any plan the owner describes ----
+// cfg: { shops: number of shops to ask, pct: discount to shops (0.01 = 1%), order: ['credit','sup','part'] in the order to try, mode: 'wait' | 'now' | 'skip' }
+function customPlan(st, cfg) {
+  const R0 = decide(st);
+  const h = R0.steps.find(x => x.strategies);
+  if (!h) return null;
+  const s = h.supplier, g = h.gap, S = h.S, value = h.value, backup = h.backup;
+  if (cfg.mode === 'skip') return { ev: 0, worst: 0, risk: 0, sup: 0, outcomes: [{ key: 's', p: 1, profit: 0 }], h };
+  const pct = Math.max(0, Math.min(cfg.pct || 0, 0.05));
+  const elig = shops.filter(x => x.st === 'ok' && !st.excluded[x.id] && x.pay >= g.start)
+    .map(x => ({ ...x, pa: Math.min(0.95, +(x.p * (0.4 + 0.6 * Math.min(pct, 0.02) / 0.01)).toFixed(3)) })).sort((a, b) => b.pa - a.pa);
+  const pick = pct > 0 ? elig.slice(0, Math.min(cfg.shops || 0, elig.length)) : [];
+  const lev = (cfg.order || []).filter(x => x === 'credit' || (x === 'sup' && backup));
+  const usePart = (cfg.order || []).includes('part') && cfg.mode !== 'now';
+  const st2 = Object.assign({}, st);
+  const crunchCost = sh => r100(sh * 0.03 + 500);
+  const rows = []; let supAsk = 0;
+  enumerate(pick, pct).forEach(c => cover(S - c.got, lev, st2, g, backup).forEach(f => {
+    const p = c.p * f.p; supAsk += p * f.sup;
+    if (f.need <= 1) { rows.push({ key: f.supOk ? 'backup' : (f.borrow > 1 ? 'credit' : 'cover'), p, profit: value - c.cost - f.ic, dc: c.cost, ic: f.ic }); return; }
+    if (cfg.mode === 'now') { rows.push({ key: 'short', p, profit: value - c.cost - f.ic - crunchCost(f.need), bad: true, dc: c.cost, ic: f.ic, cc: crunchCost(f.need) }); return; }
+    if (usePart) {
+      const full = s.amt * (1 - s.disc), part = Math.max(0, full - f.need), pd = part / (1 - s.disc) * s.disc;
+      rows.push({ key: 'part', p: p * PART_P, profit: pd - c.cost - f.ic, dc: c.cost, ic: f.ic });
+      rows.push({ key: 'hold', p: p * (1 - PART_P), profit: -c.cost, dc: c.cost });
+    } else rows.push({ key: 'hold', p, profit: -c.cost, dc: c.cost });
+  }));
+  const o = bucket(rows);
+  const ev = r100(o.reduce((t, x) => t + x.p * x.profit, 0));
+  return { ev, worst: Math.min(...o.map(x => x.profit)), risk: o.filter(x => x.bad).reduce((t, x) => t + x.p, 0), sup: +supAsk.toFixed(3), outcomes: o, h, shopsAsked: pick.length, pct };
+}
+if (typeof module !== 'undefined') module.exports.customPlan = customPlan;
+
+</script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const S0 = () => ({ lang: null, buffer: 3 * L, cap: 0.01, creditHeadroom: 100000, creditRate: 0.18, riskLimit: 0.05, contactShops: true, contactSuppliers: true, excluded: {}, choice: null, paused: false, view: 'plan', status: {}, edits: {}, log: [], learned: {} });
+let state = S0();
+let R;
+const BASEP = Object.fromEntries(shops.map(s => [s.id, s.p]));
+
+const T = {
+  en: {
+    bank: 'Business banking', m1: 'Home', m2: 'Current account', m3: 'Payouts', m4: 'Payment links', m5: 'Credit line', m6: 'Settings',
+    tab1: "Today's decision", tab2: 'Approve', tab3: 'My rules',
+    ownH: 'Try your own plan', ownSub: 'Type or speak your plan in your own words. We score it the same way as our suggestion: profit, cash safety and reputation.', ownGot: 'We understood your plan as (change anything that is wrong):', oShops: 'Shops to ask', oPct: 'Discount to shops', oMode: 'Pay the mill', oSup: 'Ask a supplier for more time', oCredit: 'Borrow on the credit line', oPart: 'Pay the mill part early if short', mWait: 'Early, once the money is in', mNow: 'Early, without waiting', mSkip: 'On the due date', sNo: 'No', sFirst: 'Yes, first', sLast: 'Yes, as a last resort', ownBtn: 'Check my plan', ownPh: 'e.g. Ask all my shops for 2% and borrow the rest', ownEx1: 'Ask all shops for 2% and borrow the rest', ownEx2: 'Ask BlueLine for more time first, then borrow', ownEx3: 'Pay the mill now and borrow if short', micNo: 'Voice input works in Chrome. Please type instead.',
+    gWork: 'Workspace', gBank: 'Banking', merchSub: 'Jaipur · sample merchant', routeSub: 'Each result shows what you keep in the end, and how often it happens. Chances come from how your shops have paid before.', cashSub: '8 Jan – 6 Feb · GST due 19 Jan',
+    rulesH2: 'Set your limits', rBufN: 'Cash the brain always keeps aside.', rCapN: 'The brain never offers a shop more than this.', rCreditN: 'Set ₹3L to unlock borrowing for the whole gap.', rRiskN: 'Lower means the brain avoids plans that could run short.', stopSub: 'Cancels unsent messages and unreleased payouts at once.',
+    ph: { plan: ['Working Capital Brain · Fri 8 Jan', 'Good morning, Annapurna Foods', 'One decision needs you today.'], review: ['Owner approval', 'Approve your plan', 'Check each step before anything is sent or paid.'], ctl: ['Your guardrails', 'My rules', 'Set the limits. The brain works inside them; you stay in charge.'] },
+    paused: 'The brain is paused. Nothing is sent or paid.', resume: 'Resume',
+    pick: 'Pick a strategy', approvePlan: 'Approve this plan', nothingSent: 'Nothing is sent or paid until you approve.',
+    cashH: 'Your cash, next 30 days', lgPlan: 'With your plan', lgNaive: 'Pay early with no cover', lgBuf: 'Your safety buffer',
+    shopsH: 'Which shops to ask', shopsSub: 'Picked from how each shop has paid before. Untick to leave a shop out.',
+    simH: 'See it play out', simBtn: 'Play out the replies', resetBtn: 'Reset demo',
+    rulesH: 'My rules', rBuf: 'Always keep at least', rCap: 'Max discount I give a shop', rCredit: 'Free credit on my credit line', rRisk: "How often I'm OK being short of cash",
+    rShops: 'Message shops about paying early', rSupp: 'Ask large suppliers for a few extra days',
+    limitsH: 'Always on', l1: 'No payout without your OTP.', l2: 'No shop is offered more than your cap.', l3: 'Micro and small suppliers are never asked to wait.', l4: 'Shops short of cash are never pressed.',
+    stopH: 'Stop everything', stop: 'Pause the brain', stopped: 'Paused', logH: 'Activity', noLog: 'No activity yet.',
+    foot: 'Concept prototype for a Razorpay product mission (Track 1: Recover and Grow with AI). Not a Razorpay product. Sample merchant; all names and numbers are made up.',
+    expected: 'expected profit', safe: 'Cash stays safe', go: 'Go with', chosen: 'Chosen', aiPick: 'AI pick',
+    shop: 'Shop', owes: 'Owes', usual: 'Usually pays', chance: 'Says yes', decision: 'Decision', day: 'Day',
+    ask: 'Ask', dEarly: 'Skip: pays early anyway', dShort: 'Skip: short of cash', dLow: 'Skip: rarely replies', dOut: 'Left out by you', dNo: 'Not needed', dNA: 'Not used in this plan',
+    approve: 'Approve', edit: 'Edit', reject: 'Reject', save: 'Save', cancel: 'Cancel', confirm: 'Confirm payout', otpL: 'OTP sent to +91 98xxx xx210 (demo: any 6 digits)',
+    st: { draft: 'Waiting for you', approved: 'Approved', rejected: 'Rejected', otp: 'Needs OTP', scheduled: 'Scheduled', sent: 'Sent', cancelled: 'Cancelled', standby: 'Standby', held: 'Held', released: 'Paid', auto: 'Automatic', gate: 'Waits for check' },
+    whenT: 'When', whatT: 'What happened', didT: 'What the brain did', approveFirst: 'Approve or reject every step first.',
+  },
+  hi: {
+    bank: 'बिज़नेस बैंकिंग', m1: 'होम', m2: 'करंट अकाउंट', m3: 'पेआउट', m4: 'पेमेंट लिंक', m5: 'क्रेडिट लाइन', m6: 'सेटिंग्स',
+    tab1: 'आज का फ़ैसला', tab2: 'मंज़ूरी', tab3: 'मेरे नियम',
+    ownH: 'अपना प्लान आज़माएँ', ownSub: 'अपना प्लान अपने शब्दों में लिखें या बोलें। हम उसे उसी तरह आँकते हैं जैसे अपने सुझाव को: मुनाफ़ा, कैश की सुरक्षा और साख।', ownGot: 'हमने आपका प्लान ऐसे समझा (जो गलत हो, बदल दें):', oShops: 'कितनी दुकानों से पूछें', oPct: 'दुकानों को छूट', oMode: 'मिल को भुगतान', oSup: 'सप्लायर से मोहलत', oCredit: 'क्रेडिट लाइन से उधार', oPart: 'कम पड़े तो मिल को कुछ हिस्सा पहले', mWait: 'जल्दी, पैसा आने के बाद', mNow: 'जल्दी, बिना इंतज़ार', mSkip: 'तय तारीख़ पर', sNo: 'नहीं', sFirst: 'हाँ, सबसे पहले', sLast: 'हाँ, आख़िरी उपाय', ownBtn: 'मेरा प्लान जाँचें', ownPh: 'जैसे: सभी दुकानों से 2% पर पैसा माँगो और बाकी उधार लो', ownEx1: 'सभी दुकानों से 2% पर पैसा माँगो, बाकी उधार', ownEx2: 'पहले BlueLine से मोहलत, फिर उधार', ownEx3: 'मिल को अभी भुगतान, कम पड़े तो उधार', micNo: 'आवाज़ से इनपुट Chrome में चलता है। कृपया लिखें।',
+    gWork: 'वर्कस्पेस', gBank: 'बैंकिंग', merchSub: 'जयपुर · सैंपल व्यापारी', routeSub: 'हर नतीजा बताता है कि आख़िर में आपके पास कितना बचता है, और ऐसा कितनी बार होता है। संभावना आपकी दुकानों के पिछले भुगतान से।', cashSub: '8 जन – 6 फ़र · GST 19 जन को देय',
+    rulesH2: 'अपनी सीमाएँ तय करें', rBufN: 'इतना कैश ब्रेन हमेशा अलग रखता है।', rCapN: 'ब्रेन किसी दुकान को इससे ज़्यादा छूट नहीं देगा।', rCreditN: '₹3L चुनें तो पूरी कमी के लिए उधार का विकल्प खुलेगा।', rRiskN: 'कम रखें तो ब्रेन ऐसे प्लान से बचेगा जिनमें कैश कम पड़ सकता है।', stopSub: 'बिना भेजे मैसेज और बिना गए पेआउट तुरंत रद्द।',
+    ph: { plan: ['Working Capital Brain · शुक्र, 8 जन', 'सुप्रभात, Annapurna Foods', 'आज एक फ़ैसला आपका इंतज़ार कर रहा है।'], review: ['मालिक की मंज़ूरी', 'अपना प्लान मंज़ूर करें', 'कुछ भी भेजने या भुगतान से पहले हर कदम देखें।'], ctl: ['आपकी सुरक्षा सीमाएँ', 'मेरे नियम', 'सीमाएँ आप तय करें। ब्रेन उन्हीं के अंदर काम करता है।'] },
+    paused: 'ब्रेन रुका हुआ है। कुछ भी भेजा या भुगतान नहीं होगा।', resume: 'फिर शुरू करें',
+    pick: 'रणनीति चुनें', approvePlan: 'यह प्लान मंज़ूर करें', nothingSent: 'आपकी मंज़ूरी के बिना कुछ भी भेजा या भुगतान नहीं होगा।',
+    cashH: 'अगले 30 दिन आपका कैश', lgPlan: 'आपके प्लान के साथ', lgNaive: 'बिना इंतज़ाम जल्दी भुगतान', lgBuf: 'आपका सुरक्षा बफ़र',
+    shopsH: 'किन दुकानों से पूछें', shopsSub: 'हर दुकान ने पहले कैसे भुगतान किया, उसके आधार पर चुनी गईं। किसी दुकान को हटाने के लिए टिक हटाएँ।',
+    simH: 'आगे क्या होगा, देखें', simBtn: 'जवाब चलाकर देखें', resetBtn: 'डेमो रीसेट',
+    rulesH: 'मेरे नियम', rBuf: 'हमेशा कम से कम इतना कैश रखें', rCap: 'दुकान को अधिकतम छूट', rCredit: 'क्रेडिट लाइन में खाली रकम', rRisk: 'कितनी बार कैश कम पड़ना ठीक है',
+    rShops: 'दुकानों को जल्दी भुगतान के मैसेज भेजें', rSupp: 'बड़े सप्लायरों से कुछ दिन की मोहलत माँगें',
+    limitsH: 'हमेशा लागू', l1: 'आपके OTP के बिना कोई पेआउट नहीं।', l2: 'किसी दुकान को आपकी सीमा से ज़्यादा छूट नहीं।', l3: 'माइक्रो और छोटे सप्लायरों से कभी मोहलत नहीं माँगी जाती।', l4: 'नकदी की कमी वाली दुकानों पर कभी दबाव नहीं।',
+    stopH: 'सब रोकें', stop: 'ब्रेन रोकें', stopped: 'रुका हुआ', logH: 'गतिविधि', noLog: 'अभी कोई गतिविधि नहीं।',
+    foot: 'Razorpay प्रोडक्ट मिशन (Track 1: Recover and Grow with AI) के लिए कॉन्सेप्ट प्रोटोटाइप। यह Razorpay का प्रोडक्ट नहीं है। सैंपल व्यापारी; सभी नाम और आँकड़े काल्पनिक हैं।',
+    expected: 'अनुमानित मुनाफ़ा', safe: 'कैश सुरक्षित', go: 'चुनें:', chosen: 'चुना गया', aiPick: 'AI की पसंद',
+    shop: 'दुकान', owes: 'बकाया', usual: 'आमतौर पर भुगतान', chance: 'हाँ कहने की संभावना', decision: 'फ़ैसला', day: 'दिन',
+    ask: 'पूछें', dEarly: 'छोड़ें: पहले से जल्दी देती है', dShort: 'छोड़ें: नकदी की कमी', dLow: 'छोड़ें: जवाब कम देती है', dOut: 'आपने हटाया', dNo: 'ज़रूरत नहीं', dNA: 'इस प्लान में नहीं',
+    approve: 'मंज़ूर', edit: 'बदलें', reject: 'अस्वीकार', save: 'सेव', cancel: 'रद्द', confirm: 'पेआउट पक्का करें', otpL: 'OTP +91 98xxx xx210 पर भेजा गया (डेमो: कोई भी 6 अंक)',
+    st: { draft: 'आपका इंतज़ार', approved: 'मंज़ूर', rejected: 'अस्वीकार', otp: 'OTP चाहिए', scheduled: 'तय', sent: 'भेजा गया', cancelled: 'रद्द', standby: 'तैयार', held: 'रोका गया', released: 'भुगतान हुआ', auto: 'अपने आप', gate: 'जाँच का इंतज़ार' },
+    whenT: 'कब', whatT: 'क्या हुआ', didT: 'ब्रेन ने क्या किया', approveFirst: 'पहले हर कदम मंज़ूर या अस्वीकार करें।',
+  }
+};
+const hi = () => state.lang === 'hi';
+const t = k => T[state.lang || 'en'][k];
+const D = i => { const d = new Date(2027, 0, 8 + i); return d.getDate() + ' ' + (hi() ? (d.getMonth() ? 'फ़र' : 'जन') : d.toLocaleString('en-GB', { month: 'short' })); };
+function lakh(x) { return '₹' + (x / L).toFixed(2) + 'L'; }
+function pc(p) { return Math.round(p * 100) + '%'; }
+function money(x) { x = Math.round(x) || 0; return (x > 0 ? '+' : x < 0 ? '−' : '') + rs(Math.abs(x)); }
+function hardStep() { return R.steps.find(s => s.strategies); }
+function esc(s) { return String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
+function log(en, hiT) { state.log.unshift(hi() ? hiT : en); }
+
+// ---------- words that depend on numbers ----------
+function plain(p) {
+  if (p >= 0.995) return hi() ? 'हर बार' : 'every time';
+  if (p >= 0.095) { const n = Math.round(p * 10); return hi() ? '10 में से ' + n + ' बार' : n + ' out of 10 times'; }
+  const r = 1 / p, d = [2, 3, 4, 5, 10, 20, 50, 100].reduce((b, x) => Math.abs(x - r) < Math.abs(b - r) ? x : b, 2); return hi() ? d + ' में से 1 बार' : '1 out of ' + d + ' times';
+}
+function dots(p) { const big = p >= 0.095, on = big ? Math.round(p * 10) : 1; return '<div class="dots">' + Array.from({ length: big ? 10 : 20 }, (_, i) => '<i class="' + (i < on ? 'on' : '') + '"></i>').join('') + '<span>' + plain(p) + '</span></div>'; }
+
+function stratTitle(k) {
+  return hi() ? { ask: 'दुकानों से वसूली, बाकी उधार', wait: 'पहले सप्लायर से मोहलत', pay: 'अभी भुगतान, बाद में इंतज़ाम', credit: 'पूरी रकम उधार', skip: 'जल्दी भुगतान न करें' }[k]
+              : { ask: 'Collect from shops, borrow the rest', wait: 'Ask a supplier for more time first', pay: 'Pay now, sort it out later', credit: 'Borrow the whole amount', skip: "Don't pay early" }[k];
+}
+function stratSteps(k, h) {
+  const n = h.pick.length, sp = h.supplier, pct = h.pct * 100, cr = state.creditHeadroom, bk = h.backup;
+  const H = hi(), out = [];
+  const fb = () => {
+    if (bk) out.push(H ? 'कमी? ' + bk.name + ' से 6 दिन रुकने को कहें' : 'Short? Ask ' + bk.name + ' to wait 6 days');
+    if (cr > 0) out.push(H ? 'फिर भी कमी? क्रेडिट से ' + lakh(cr) + ' तक उधार' : 'Still short? Borrow up to ' + lakh(cr) + ' on credit');
+  };
+  if (k === 'ask') { out.push(H ? n + ' दुकानों से ' + D(sp.by - 1) + ' तक भुगतान माँगें (' + pct + '% छूट)' : 'Ask ' + n + ' shops to pay by ' + D(sp.by - 1) + ' (' + pct + '% off)'); fb(); out.push(H ? 'कमी पूरी → ' + D(sp.by) + ' को मिल को भुगतान। नहीं → ' + D(sp.due) + ' को' : 'Covered → pay the mill on ' + D(sp.by) + '. Not → pay on ' + D(sp.due)); }
+  if (k === 'pay') { out.push(H ? D(sp.by) + ' को मिल को भुगतान' : 'Pay the mill on ' + D(sp.by)); out.push(H ? n + ' दुकानों से ' + D(h.gap.start - 1) + ' तक भुगतान माँगें' : 'Ask ' + n + ' shops to pay by ' + D(h.gap.start - 1)); fb(); out.push(H ? 'फिर भी कमी → GST के समय कैश कम' : 'Still short → cash crunch at GST'); }
+  if (k === 'credit') { out.push(H ? D(sp.by) + ' को मिल को भुगतान' : 'Pay the mill on ' + D(sp.by)); out.push(H ? D(h.gap.start) + ' को क्रेडिट से ' + lakh(h.S) + ', ' + h.gap.days + ' दिन' : 'Borrow ' + lakh(h.S) + ' on ' + D(h.gap.start) + ' for ' + h.gap.days + ' days'); out.push(H ? 'दुकानों से कुछ नहीं माँगना' : 'No shop is asked for anything'); }
+  if (k === 'skip') { out.push(H ? D(sp.due) + ' को मिल को तय तारीख़ पर भुगतान' : 'Pay the mill on ' + D(sp.due) + ', as agreed'); out.push(H ? 'न छूट, न जोखिम' : 'No discount, no risk'); }
+  return out;
+}
+function outLabel(k, h, o, sk) {
+  const H = hi(), b = o && o.borrow ? '~' + lakh(o.borrow) : '';
+  if (H) return { cover: sk === 'pay' ? 'दुकानें देती हैं → कमी पूरी' : 'दुकानें देती हैं → मिल को जल्दी भुगतान', backup: 'कमी → ' + (h.backup ? h.backup.name.split(' ')[0] : '') + ' रुकता है', credit: 'कमी → ' + b + ' उधार', hold: 'कमी पूरी नहीं → ' + D(h.supplier.due) + ' को भुगतान', short: 'कमी पूरी नहीं → GST के समय कैश कम', c: lakh(h.S) + ' उधार, ब्याज घटाकर', s: 'छूट नहीं' }[k];
+  return { cover: sk === 'pay' ? 'Shops pay → gap closed' : 'Shops pay → pay mill early', backup: 'Short → ' + (h.backup ? h.backup.name.split(' ')[0] : '') + ' waits', credit: 'Short → borrow ' + b, hold: "Can't cover → pay on " + D(h.supplier.due), short: "Can't cover → cash crunch at GST", c: 'Borrow ' + lakh(h.S) + ', minus interest', s: 'No discount' }[k];
+}
+const OUTCOL = { cover: '#0f9d58', backup: '#58c48a', nosup: '#58c48a', part: '#9bd3b4', credit: '#0f9d58', hold: '#a7b3c7', short: '#e5484d', c: '#7aa7f7', s: '#a7b3c7' };
+
+// ---------- actions for the chosen strategy ----------
+function actions() {
+  const a = [], h = hardStep();
+  const payMsg = sp => hi()
+    ? 'नमस्ते, Annapurna Foods से। हम इनवॉइस ' + (sp.id === 'oil' ? 'KOM-2291' : 'SP-1180') + ' (' + rs(sp.amt) + ') पर आपका ' + sp.disc * 100 + '% जल्दी-भुगतान ऑफ़र लेना चाहते हैं। ' + D(sp.by) + ' को RazorpayX से ' + rs(sp.amt * (1 - sp.disc)) + ' भेजेंगे। पक्का करने के लिए YES लिखें।'
+    : 'Namaste, this is Annapurna Foods. We would like to take your ' + sp.disc * 100 + '% early-payment offer on invoice ' + (sp.id === 'oil' ? 'KOM-2291' : 'SP-1180') + ' (' + rs(sp.amt) + '). We will pay ' + rs(sp.amt * (1 - sp.disc)) + ' via RazorpayX on ' + D(sp.by) + '. Please reply YES to confirm.';
+  if (h) {
+    const H = hi(), sp = h.supplier, tot = h.pick.reduce((s, x) => s + x.amt, 0), n = h.pick.length, pct = h.pct * 100, cr = state.creditHeadroom;
+    const shopsAct = by => ({ id: 'shops', kind: 'message', title: H ? n + ' दुकानों को ' + pct + '% छूट का ऑफ़र, ' + D(by) + ' तक भुगतान' : 'Offer ' + pct + '% to ' + n + ' shops to pay by ' + D(by), who: n + (H ? ' दुकानें' : ' shops'), amt: tot, date: 1, effect: -tot * h.pct,
+      why: H ? 'ये ' + n + ' दुकानें ' + rs(tot) + ' की देनदार हैं और पिछले रिकॉर्ड के हिसाब से इनके हाँ कहने की संभावना सबसे ज़्यादा है।' : 'They owe ' + rs(tot) + ' and, going by past payments, are the most likely to say yes.',
+      msg: H ? 'नमस्ते {shop} जी, Annapurna Foods से। आपका {amount} का बिल महीने के अंत में देय है। ' + D(by) + ' तक भुगतान करें और ' + pct + '% ({saving}) की छूट पाएँ। यहाँ भुगतान करें: rzp.io/i/annapurna' : 'Namaste {shop} ji, Annapurna Foods here. Your invoice of {amount} is due at month end. Pay by ' + D(by) + ' and get ' + pct + '% off ({saving}). Pay here: rzp.io/i/annapurna', pick: h.pick, pct: h.pct });
+    const supAct = (by, first) => ({ id: 'backup', kind: 'message', standby: !first, title: first ? (H ? h.backup.name + ' से 6 दिन बाद भुगतान लेने को कहें' : 'Ask ' + h.backup.name + ' to take payment 6 days later') : (H ? 'आख़िरी उपाय: ' + h.backup.name + ' से 6 दिन की मोहलत' : 'Last resort: ask ' + h.backup.name + ' to wait 6 days'), who: h.backup.name, amt: h.backup.amt, date: by, effect: 0,
+      why: first ? (H ? 'पैसे में मुफ़्त, पर सप्लायर से मोहलत माँगने से रिश्ते पर असर पड़ता है। ' + h.backup.name + ' बड़ी कंपनी है।' : 'Free in rupees, but asking a supplier for time costs goodwill. ' + h.backup.name + ' is a large company.') : (H ? D(sp.by - 3) + ' को सिर्फ़ तब, जब दुकानों और उधार के बाद भी कमी रहे, क्योंकि मोहलत माँगने से साख पर असर पड़ता है। जवाब ' + D(sp.by - 1) + ' तक चाहिए; जवाब न आए तो "ना"।' : 'Sent on ' + D(sp.by - 3) + ' only if shop money plus credit still leaves a shortfall, because asking a supplier for time can hurt your reputation. We need a reply by ' + D(sp.by - 1) + '; no reply counts as no.'),
+      msg: H ? 'नमस्ते BlueLine टीम, क्या इनवॉइस BL-7781 (' + rs(h.backup.amt) + ') का भुगतान ' + D(h.backup.due) + ' की जगह ' + D(h.backup.due + 6) + ' को हो सकता है? हम आज ही RazorpayX पर शेड्यूल कर देंगे।' : 'Hello BlueLine team, could we move payment for invoice BL-7781 (' + rs(h.backup.amt) + ') from ' + D(h.backup.due) + ' to ' + D(h.backup.due + 6) + '? We can schedule it on RazorpayX today.' });
+    const creditAct = by => ({ id: 'creditFb', kind: 'standby', standby: true, title: H ? 'जो कमी बचे, क्रेडिट से उधार (' + lakh(cr) + ' तक)' : 'Borrow whatever is still missing (up to ' + lakh(cr) + ')', who: H ? 'क्रेडिट लाइन' : 'Credit line', amt: cr, date: by, effect: 0,
+      why: H ? 'सिर्फ़ जितनी कमी हो उतना, ' + h.gap.days + ' दिन के लिए। ब्याज ₹100 पर करीब 40 पैसे, जो दुकानों की 1% छूट से सस्ता है।' : 'Only the amount still missing, for ' + h.gap.days + ' days. Interest is about 40 paise per ₹100, cheaper than the 1% shop discount.', msg: '' });
+    const partAct = by => ({ id: 'part', kind: 'message', standby: true, title: H ? 'अगर फिर भी कम हो: ' + sp.name + ' को अभी जितना हो सके उतना भुगतान, उस हिस्से पर ' + sp.disc * 100 + '% छूट' : 'If still short: offer ' + sp.name + ' part payment now, with ' + sp.disc * 100 + '% off that part', who: sp.name, amt: 0, date: by, effect: 0,
+      why: H ? D(by) + ' को सिर्फ़ तब भेजा जाएगा जब दुकानों का पैसा और उधार मिलकर भी पूरा न हो। बाकी बिल ' + D(sp.due) + ' को, जैसा तय है। जवाब ' + D(sp.by - 1) + ' तक चाहिए।' : 'Sent on ' + D(by) + ' only if shop money plus credit cannot cover the full bill. The rest is paid on ' + D(sp.due) + ', as agreed. Reply needed by ' + D(sp.by - 1) + '. This is early money for the mill, so it does not hurt your reputation.',
+      msg: H ? 'नमस्ते, Annapurna Foods से। हम इनवॉइस KOM-2291 का {part} ' + D(sp.by) + ' को ही भेज सकते हैं। क्या इस हिस्से पर ' + sp.disc * 100 + '% छूट दे सकते हैं? बाकी ' + D(sp.due) + ' को, जैसा तय है।' : 'Namaste, this is Annapurna Foods. We can pay {part} of invoice KOM-2291 early, on ' + D(sp.by) + '. Could we take your ' + sp.disc * 100 + '% early-payment discount on that part? The rest will be paid on ' + D(sp.due) + ', as agreed.' });
+    const check = { id: 'check', kind: 'check', title: H ? 'जाँच: क्या पूरा पैसा जुट गया?' : 'Check: is the full amount covered?', date: sp.by, amt: h.S, effect: 0,
+      why: H ? 'हाँ → ' + sp.name + ' को जल्दी भुगतान। नहीं → भुगतान रोककर ' + D(sp.due) + ' को।' : 'Yes → pay ' + sp.name + ' early. No → hold it and pay on ' + D(sp.due) + '.' };
+    const gatedPay = { id: 'pay-' + sp.id, kind: 'payout', gated: true, title: H ? 'पैसा जुटने पर ' + sp.name + ' को जल्दी भुगतान' : 'Once covered: pay ' + sp.name + ' early', who: sp.name, amt: sp.amt * (1 - sp.disc), date: sp.by, effect: h.value,
+      why: H ? 'OTP अभी, पर पैसा तभी जाएगा जब जाँच पास हो।' : 'You give the OTP now; the money only goes out if the check passes.', msg: payMsg(sp) };
+    if (h.chosen === 'ask') {
+      a.push(shopsAct(sp.by - 3));
+      if (cr > 0) a.push(creditAct(sp.by));
+      a.push(partAct(sp.by - 3));
+      a.push(check, gatedPay);
+    }
+    if (h.chosen === 'wait') {
+      a.push(supAct(1, true));
+      if (n) a.push(shopsAct(sp.by - 3));
+      if (cr > 0) a.push(creditAct(sp.by));
+      a.push(check, gatedPay);
+    }
+    if (h.chosen === 'pay') {
+      if (n) a.push(shopsAct(h.gap.start - 1));
+      a.push({ id: 'pay-' + sp.id, kind: 'payout', title: H ? sp.name + ' को जल्दी भुगतान' : 'Pay ' + sp.name + ' early', who: sp.name, amt: sp.amt * (1 - sp.disc), date: sp.by, effect: h.value,
+        why: H ? 'दुकानें भुगतान करें या न करें, यह पैसा जाएगा।' : 'Goes out whether or not the shops pay.', msg: payMsg(sp) });
+      if (cr > 0) a.push(creditAct(h.gap.start - 1));
+      if (h.backup) a.push(supAct(h.gap.start - 1, false));
+    }
+    if (h.chosen === 'credit') {
+      const c = h.strategies.find(x => x.key === 'credit');
+      a.push({ id: 'pay-' + sp.id, kind: 'payout', title: H ? sp.name + ' को जल्दी भुगतान' : 'Pay ' + sp.name + ' early', who: sp.name, amt: sp.amt * (1 - sp.disc), date: sp.by, effect: h.value, why: H ? 'कमी नीचे वाले उधार से पूरी होगी।' : 'The shortfall is covered by the credit draw below.', msg: payMsg(sp) });
+      a.push({ id: 'credit', kind: 'credit', title: H ? 'क्रेडिट लाइन से ' + rs(h.S) + ', ' + h.gap.days + ' दिन' : 'Borrow ' + rs(h.S) + ' on credit for ' + h.gap.days + ' days', who: 'Credit line', amt: h.S, date: h.gap.start, effect: c.ev - h.value, why: H ? '18% सालाना ब्याज, ' + D(h.gap.end + 1) + ' को अपने आप वापसी।' : '18% a year, repaid automatically on ' + D(h.gap.end + 1) + '.', msg: '' });
+    }
+    if (h.chosen === 'skip') a.push({ id: 'skip', kind: 'info', title: H ? sp.name + ' को ' + D(sp.due) + ' को हमेशा की तरह भुगतान' : 'Pay ' + sp.name + ' on ' + D(sp.due) + ' as usual', date: sp.due, amt: sp.amt, effect: 0 });
+  }
+  R.steps.filter(s => s.choice === 'take').forEach(s => {
+    const sp = s.supplier;
+    a.push({ id: 'pay-' + sp.id, kind: 'payout', safe: true, title: hi() ? sp.name + ' को जल्दी भुगतान (कोई जोखिम नहीं)' : 'Pay ' + sp.name + ' early (no risk)', who: sp.name, amt: sp.amt * (1 - sp.disc), date: sp.by, effect: s.value,
+      why: hi() ? sp.disc * 100 + '% छूट, और कैश बफ़र से ऊपर रहता है।' : sp.disc * 100 + '% off, and cash stays above your buffer.', msg: payMsg(sp) });
+  });
+  return a;
+}
+
+// ---------- render ----------
+function render() {
+  document.documentElement.lang = hi() ? 'hi' : 'en';
+  $('gate').classList.toggle('hidden', !!state.lang);
+  document.querySelectorAll('[data-t]').forEach(el => { el.textContent = t(el.dataset.t); });
+  $('lEn').setAttribute('aria-pressed', !hi()); $('lHi').setAttribute('aria-pressed', hi());
+  R = decide(state);
+  const A = actions(), h = hardStep();
+  document.querySelectorAll('nav button').forEach(b => b.setAttribute('aria-selected', b.dataset.v === state.view));
+  document.querySelectorAll('.sv').forEach(b => b.classList.toggle('on', b.dataset.v === state.view));
+  const ph = t('ph')[state.view]; $('eb').textContent = ph[0]; $('ptitle').textContent = ph[1]; $('psub').textContent = ph[2];
+  ['plan', 'review', 'ctl'].forEach(v => $('v-' + v).classList.toggle('hidden', state.view !== v));
+  $('pausedBanner').classList.toggle('hidden', !state.paused);
+  const pend = A.filter(a => a.kind !== 'check' && a.kind !== 'info' && (state.status[a.id] || 'draft') === 'draft').length;
+  $('pendN').textContent = pend || ''; $('pendN').style.display = pend ? '' : 'none'; $('pendS').textContent = pend || ''; $('pendS').style.display = pend ? '' : 'none';
+  if (h) {
+    const sp = h.supplier, H = hi();
+    $('deal').innerHTML = H
+      ? '<div class="bx o"><div class="k">↗ मौका</div><div class="big">' + rs(h.value) + ' की छूट</div><div class="d">' + sp.name + ': ' + D(sp.by) + ' तक भुगतान करें तो ' + sp.disc * 100 + '% छूट</div></div><div class="bx r"><div class="k">! जोखिम</div><div class="big red">' + lakh(h.S) + ' कम</div><div class="d">' + D(h.gap.start) + '–' + D(h.gap.end) + ', जब GST देय है, अगर अभी भुगतान करें</div></div>'
+      : '<div class="bx o"><div class="k">↗ Opportunity</div><div class="big">' + rs(h.value) + ' discount</div><div class="d">' + sp.name + ' gives ' + sp.disc * 100 + '% off if you pay by ' + D(sp.by) + '</div></div><div class="bx r"><div class="k">! Risk</div><div class="big red">' + lakh(h.S) + ' short</div><div class="d">on ' + D(h.gap.start) + '–' + D(h.gap.end) + ', when GST is due, if you pay now</div></div>';
+    const ch = h.strategies.find(x => x.key === h.chosen), rec = h.strategies.find(x => x.key === h.rec);
+    const n = h.pick.length, pct = h.pct * 100;
+    const cr = state.creditHeadroom, bk = h.backup;
+    const head = k => H ? { ask: n + ' दुकानों से जल्दी पैसा माँगें, बाकी उधार लें, फिर ' + sp.name + ' को जल्दी भुगतान करें', wait: (bk ? bk.name : '') + ' से 6 दिन की मोहलत लें, फिर ' + sp.name + ' को जल्दी भुगतान करें', pay: sp.name + ' को अभी भुगतान करें, बाकी इंतज़ाम बाद में', credit: sp.name + ' को अभी भुगतान करें, पूरी कमी ' + h.gap.days + ' दिन के लिए उधार', skip: 'जल्दी भुगतान न करें, ' + sp.name + ' को ' + D(sp.due) + ' को भुगतान' }[k]
+      : { ask: 'Ask ' + n + ' shops to pay early, borrow the rest, then pay ' + sp.name + ' early', wait: 'Ask ' + (bk ? bk.name : 'a supplier') + ' for 6 more days, then pay ' + sp.name + ' early', pay: 'Pay ' + sp.name + ' now, sort out the cash later', credit: 'Pay ' + sp.name + ' now, borrow the whole shortfall for ' + h.gap.days + ' days', skip: "Don't pay early. Pay " + sp.name + ' on ' + D(sp.due) }[k];
+    const say = x => {
+      const v = rs(Math.max(0, x.ev));
+      if (x.key === 'skip') return H ? 'कुछ नहीं बदलता, पर ' + rs(h.value) + ' की छूट नहीं मिलेगी।' : "Nothing changes, but you don't get the " + rs(h.value) + ' discount.';
+      let t2 = x.risk > 0 ? (H ? 'औसतन करीब <b class="g">' + v + '</b> बचेंगे, पर <b class="r">' + plain(x.risk) + '</b> GST के समय पैसे कम पड़ेंगे।' : "On average you'll save about <b class=\"g\">" + v + '</b>, but <b class="r">' + plain(x.risk) + "</b> you'd be short when GST is due.")
+        : (H ? 'औसतन करीब <b class="g">' + v + '</b> बचेंगे, और GST व सैलरी के लिए कैश सुरक्षित रहेगा।' : "On average you'll save about <b class=\"g\">" + v + '</b>, and your cash stays safe for GST and salaries.');
+      if (x.sup >= 0.95) t2 += H ? ' पर <b class="r">हर बार ' + (bk ? bk.name : 'सप्लायर') + ' से मोहलत माँगनी पड़ेगी, जिससे उनके सामने आपकी साख पर असर पड़ सकता है।</b>' : ' But <b class="r">you always have to ask ' + (bk ? bk.name : 'a supplier') + ' for more time, which can hurt your reputation with them.</b>';
+      else if (x.sup > 0.01) t2 += H ? ' ज़्यादातर किसी सप्लायर से मोहलत माँगने की ज़रूरत नहीं पड़ेगी।' : " Usually you won't need to ask any supplier for more time.";
+      else if (x.key === 'ask') t2 += H ? ' किसी सप्लायर से मोहलत नहीं माँगी जाती।' : ' No supplier is ever asked for more time.';
+      return t2;
+    };
+    const steps = k => {
+      const L2 = [];
+      if (k === 'ask') {
+        const cut = sp.by - 3, reply = sp.by - 1;
+        L2.push(H ? D(1) + ': ' + n + ' दुकानों को WhatsApp ऑफ़र: ' + D(cut) + ' तक भुगतान करें तो ' + pct + '% छूट।' : D(1) + ': we send ' + n + ' shops a WhatsApp offer: ' + pct + '% off if they pay by ' + D(cut) + '.');
+        L2.push(H ? D(cut) + ': दुकानों का पैसा गिनते हैं; बाकी क्रेडिट लाइन (' + lakh(cr) + ' खाली) से। फिर भी पूरा न हो, तो ' + sp.name + ' से कहते हैं कि अभी जितना दे सकें उतना ले लें और उस हिस्से पर ' + sp.disc * 100 + '% छूट दें (जवाब ' + D(reply) + ' तक)।' : D(cut) + ': we count the shop money and cover the rest from your credit line (' + lakh(cr) + ' free). If that still isn\'t enough, we offer ' + sp.name + ' the part we can pay now, with ' + sp.disc * 100 + '% off that part (reply by ' + D(reply) + ').');
+        L2.push(H ? D(sp.by) + ': जितना ज़रूरी हो उतना उधार लेकर ' + sp.name + ' को भुगतान (पूरा या तय हिस्सा)। बाकी ' + D(sp.due) + ' को, जैसा तय है।' : D(sp.by) + ': we borrow what is needed and pay ' + sp.name + ', in full or the agreed part. Anything left is paid on ' + D(sp.due) + ', as agreed.');
+      }
+      if (k === 'wait') {
+        L2.push(H ? D(1) + ': ' + (bk ? bk.name : '') + ' से 6 दिन बाद भुगतान लेने को कहें' + (n ? ', और ' + n + ' दुकानों को ' + pct + '% छूट का ऑफ़र।' : '।') : D(1) + ': we ask ' + (bk ? bk.name : 'a supplier') + ' to take its payment 6 days later' + (n ? ', and offer ' + n + ' shops ' + pct + '% off to pay early.' : '.'));
+        if (cr > 0) L2.push(H ? D(sp.by) + ': जो कमी बचे, क्रेडिट से उधार।' : D(sp.by) + ': we borrow whatever is still missing.');
+        L2.push(H ? D(sp.by) + ': पैसा जुटे तो मिल को भुगतान; न जुटे तो ' + D(sp.due) + ' को।' : D(sp.by) + ': we pay the mill if it is covered; if not, on ' + D(sp.due) + '.');
+      }
+      if (k === 'pay') {
+        if (n) L2.push(H ? D(1) + ': ' + n + ' दुकानों को ऑफ़र: ' + D(h.gap.start - 1) + ' तक भुगतान करें तो ' + pct + '% छूट।' : D(1) + ': we offer ' + n + ' shops ' + pct + '% off to pay by ' + D(h.gap.start - 1) + '.');
+        L2.push(H ? D(sp.by) + ': दुकानों का इंतज़ार किए बिना ' + sp.name + ' को भुगतान, ' + rs(h.value) + ' की छूट।' : D(sp.by) + ': we pay ' + sp.name + ' without waiting, and take ' + rs(h.value) + ' off.');
+        L2.push(H ? 'कमी हो तो उधार, फिर सप्लायर से मोहलत; फिर भी कम हो तो GST के समय पैसे कम पड़ेंगे।' : "If cash falls short: we borrow, then ask a supplier for time. If it's still not enough, you'll be short when GST is due.");
+      }
+      if (k === 'credit') { L2.push(H ? D(sp.by) + ': ' + sp.name + ' को भुगतान, ' + rs(h.value) + ' की छूट।' : D(sp.by) + ': we pay ' + sp.name + ' and take ' + rs(h.value) + ' off.'); L2.push(H ? D(h.gap.start) + ': क्रेडिट लाइन से ' + lakh(h.S) + ', ' + h.gap.days + ' दिन के लिए; ' + D(h.gap.end + 1) + ' को अपने आप वापसी।' : D(h.gap.start) + ': we borrow ' + lakh(h.S) + ' on your credit line for ' + h.gap.days + ' days; it is repaid by itself on ' + D(h.gap.end + 1) + '.'); }
+      if (k === 'skip') L2.push(H ? D(sp.due) + ': ' + sp.name + ' को पूरा भुगतान, तय तारीख़ पर।' : D(sp.due) + ': we pay ' + sp.name + ' in full, on the agreed date.');
+      return L2;
+    };
+    const avgNote = x => (x.outcomes.length > 1 ? '<div class="sub" style="margin:-6px 0 14px">' + (H ? rs(x.ev) + ' "कितना पक्का?" में दिए सभी नतीजों का औसत है।' : rs(x.ev) + ' is the average of all the outcomes in "How sure is this?".') + '</div>' : '');
+    const safeOnes = R.steps.filter(x => x.choice === 'take');
+    const also = safeOnes.map(x => (H ? 'साथ में: ' + D(x.supplier.by) + ' को ' + x.supplier.name + ' को जल्दी भुगतान, <b>' + rs(x.value) + ' की बचत</b>, कोई जोखिम नहीं।' : 'Also: pay ' + x.supplier.name + ' early on ' + D(x.supplier.by) + ' and <b>save ' + rs(x.value) + '</b>, no risk.')).join('<br>');
+    const isRec = ch.key === h.rec;
+    $('strats').innerHTML = '<div class="mainc' + (isRec ? '' : ' alt') + '"><span class="tag2' + (isRec ? '' : ' alt') + '">' + (isRec ? (H ? '✦ हमारा सुझाव' : '✦ Our suggestion') : (H ? 'आपकी पसंद · हमारा सुझाव था: ' + head(rec.key) : 'Your choice · we suggested: ' + head(rec.key))) + '</span><h2>' + head(ch.key) + '</h2><p class="say">' + say(ch) + '</p><div class="ms">' + steps(ch.key).map((x, i) => '<div><span class="k">' + (i + 1) + '</span><span>' + x + '</span></div>').join('') + '</div>' + avgNote(ch) + (also ? '<div class="also2">' + also + '</div>' : '') + '<div class="btns"><button class="btn primary" data-v="review"' + (state.paused ? ' disabled' : '') + '>' + t('approvePlan') + ' →</button><span class="sub">' + t('nothingSent') + '</span></div></div>';
+    const others = h.strategies.filter(x => x.available && x.key !== ch.key);
+    $('optsSum').textContent = (H ? 'दूसरे विकल्प देखें (' : 'See other options (') + others.length + ')';
+    $('otherOpts').innerHTML = others.map(x => '<div class="opt"><div><b>' + head(x.key) + '</b>' + (x.key === h.rec ? ' <span class="tag2" style="margin:0 0 0 6px">' + (H ? '✦ सुझाव' : '✦ Suggested') + '</span>' : '') + '<div class="d">' + say(x) + '</div></div><button class="btn" data-choose="' + x.key + '"' + (state.paused ? ' disabled' : '') + '>' + (H ? 'यह चुनें' : 'Choose this') + '</button></div>').join('');
+    const na = h.strategies.filter(x => !x.available).map(x => x.why === 'credit' ? (H ? 'पूरी कमी के लिए उधार: संभव नहीं, ' + lakh(h.S) + ' चाहिए, क्रेडिट लाइन में ' + lakh(state.creditHeadroom) + ' खाली' : 'Borrow for the whole amount: not possible, needs ' + lakh(h.S) + ', your credit line has ' + lakh(state.creditHeadroom) + ' free') : (H ? 'दुकानों से पूछना: ' + (x.why === 'cap0' ? 'दुकान छूट सीमा 0%' : 'दुकानों के मैसेज बंद') : 'Asking shops: ' + (x.why === 'cap0' ? 'your shop discount limit is 0%' : 'shop messages are off')));
+    $('naList').textContent = [...new Set(na)].join(' · ');
+    $('rec').innerHTML = recText(h);
+    $('optsBox').classList.remove('hidden'); $('routeBox').classList.remove('hidden');
+    $('planTitle').textContent = H ? 'कितना पक्का? देखें आगे क्या हो सकता है' : 'How sure is this? See what could happen';
+  } else {
+    $('deal').innerHTML = '<div class="bx o" style="grid-column:1/-1"><div class="k">✓ ' + (hi() ? 'सब सुरक्षित' : 'All clear') + '</div><div class="big">' + rs(R.possible) + '</div><div class="d">' + (hi() ? 'सभी छूट आपके बफ़र के अंदर ली जा सकती हैं।' : 'Every discount fits inside your buffer.') + '</div></div>';
+    $('strats').innerHTML = '<div class="mainc"><span class="tag2">' + (hi() ? '✦ हमारा सुझाव' : '✦ Our suggestion') + '</span><h2>' + (hi() ? 'सभी छूट लें' : 'Take every discount') + '</h2><p class="say">' + (hi() ? 'कैश सुरक्षित रहेगा।' : 'Your cash stays safe.') + '</p><div class="btns"><button class="btn primary" data-v="review">' + t('approvePlan') + ' →</button></div></div>';
+    $('optsBox').classList.add('hidden'); $('routeBox').classList.add('hidden');
+  }
+  $('route').innerHTML = h ? routeHTML(h) : '';
+  drawChart();
+  if (h) { const c = h.strategies.find(x => x.key === h.chosen); $('stratTag').textContent = (hi() ? 'प्लान: ' : 'Plan: ') + stratTitle(c.key); $('stratTag').style.display = ''; } else $('stratTag').style.display = 'none';
+  renderCards(A); renderShops(); renderCtl(); renderOwn();
+}
+
+function routeHTML(h) {
+  const H = hi(), sp = h.supplier, n = h.pick.length, pct = h.pct * 100, k = h.chosen, cr = state.creditHeadroom, bk = h.backup;
+  const ch = h.strategies.find(x => x.key === k), oc = key => ch.outcomes.find(o => o.key === key);
+  let s = '', num = 0;
+  const step = (dt, x) => { s += '<div class="rs"><span class="n">' + (++num) + '</span><div><span class="dt">' + dt + '</span><span class="x">' + x + '</span></div></div>'; };
+  const brk = o => {
+    if (o.key === 'hold') return H ? 'छूट नहीं; दुकानों को पहले ही ' + rs(o.dc) + ' की छूट दे दी' : 'No discount; ' + rs(o.dc) + ' already given to shops';
+    if (o.key === 's') return H ? 'न छूट, न खर्च' : 'No discount, no cost';
+    let t2 = o.key === 'part' ? rs(o.pd) + (H ? ' छूट (' + lakh(o.part) + ' पर)' : ' discount on ' + lakh(o.part) + ' paid early') : rs(h.value) + (H ? ' छूट' : ' discount');
+    if (o.dc > 0) t2 += ' − ' + rs(o.dc) + (H ? ' दुकानों को' : ' to shops');
+    if (o.ic > 0) t2 += ' − ' + rs(o.ic) + (H ? ' ब्याज' : ' interest');
+    if (o.cc > 0) t2 += ' − ~' + rs(o.cc) + (H ? ' आपात कैश (अनुमान)' : ' emergency cash (est.)');
+    return t2;
+  };
+  const shown = o => o.key === 'hold' ? -o.dc : o.key === 's' ? 0 : (o.key === 'part' ? o.pd : h.value) - (o.dc || 0) - (o.ic || 0) - (o.cc || 0);
+  const leaf = (o, txt, cls, note) => '<div class="leaf ' + cls + '"><div class="lt1">' + txt + '</div><div class="res ' + (shown(o) > 0 ? 'pos' : shown(o) < 0 ? 'neg' : '') + '">' + money(shown(o)) + (note ? ' <span class="sub" style="font-weight:500;font-size:12px">' + note + '</span>' : '') + '</div><div class="brk">= ' + brk(o) + '</div>' + dots(o.p) + '</div>';
+  const ask = (q, o, txt, cls, note) => { if (!o) return; s += '<div class="rq"><div class="q">' + q + '</div><div class="yes"><span class="yl">' + (H ? 'हाँ →' : 'Yes →') + '</span>' + leaf(o, txt, cls, note) + '</div></div><div class="no">' + (H ? 'नहीं ↓' : 'No ↓') + '</div>'; };
+  const end = (o, txt, cls) => { if (o) s += '<div class="endleaf">' + leaf(o, txt, cls) + '</div>'; };
+  const payEarly = H ? sp.name + ' को ' + D(sp.by) + ' को जल्दी भुगतान' : 'Pay ' + sp.name + ' early on ' + D(sp.by);
+  const borrowNote = o => o && o.borrow ? (H ? '~' + lakh(o.borrow) + ' उधार' : 'borrow ~' + lakh(o.borrow)) : '';
+  const shopsStep = by => step(D(1), H ? n + ' दुकानों को मैसेज: ' + D(by) + ' तक भुगतान करें, ' + pct + '% छूट पाएँ' : 'Message ' + n + ' shops: pay by ' + D(by) + ', get ' + pct + '% off');
+  const borrowStep = by => step(D(by), H ? 'जो कमी बचे, सिर्फ़ उतना उधार, ' + h.gap.days + ' दिन के लिए (क्रेडिट लाइन में ' + lakh(cr) + ' खाली)' : 'Borrow only what is still missing, for ' + h.gap.days + ' days (you have ' + lakh(cr) + ' free on your credit line)');
+  const partStep = by => step(D(by), H ? sp.name + ' से कहें: अभी जितना दे सकें उतना लें, उस हिस्से पर ' + sp.disc * 100 + '% छूट (जवाब ' + D(sp.by - 1) + ' तक)' : 'Offer ' + sp.name + ' the part we can pay now, with ' + sp.disc * 100 + '% off that part (reply by ' + D(sp.by - 1) + ')');
+  const supStep = by => step(D(by), H ? 'आख़िरी उपाय: ' + bk.name + ' से 6 दिन बाद भुगतान लेने को कहें (जवाब ' + D(sp.by - 1) + ' तक; जवाब नहीं = ना)' : 'Last resort: ask ' + bk.name + ' to take payment 6 days later (reply needed by ' + D(sp.by - 1) + '; no reply = no)');
+  if (k === 'ask' || k === 'pay') {
+    const by = k === 'ask' ? sp.by - 3 : h.gap.start - 1;
+    const after = k === 'ask' ? payEarly : (H ? 'कमी पूरी, सब ठीक' : 'Shortfall covered, all good');
+    if (n) shopsStep(by);
+    if (k === 'pay') step(D(sp.by), (H ? 'दुकानों का इंतज़ार किए बिना: ' : 'Without waiting: ') + payEarly.charAt(0).toLowerCase() + payEarly.slice(1));
+    ask(H ? 'क्या दुकानों का पैसा ही काफ़ी है?' : "Is the shops' money enough on its own?", oc('cover'), after, 'ok');
+    if (cr > 0 && oc('credit')) { borrowStep(by); ask(H ? 'क्या बची कमी ' + lakh(cr) + ' या उससे कम है?' : "Is what's still missing " + lakh(cr) + ' or less?', oc('credit'), after, 'ok', borrowNote(oc('credit'))); }
+    if (bk && oc('backup')) { supStep(by); ask(H ? 'क्या वे मान गए?' : 'Did they agree?', oc('backup'), after, 'ok', borrowNote(oc('backup'))); }
+    if (oc('part')) { partStep(by); ask(H ? 'क्या ' + sp.name + ' मान गए?' : 'Did ' + sp.name + ' agree?', oc('part'), H ? '~' + lakh(oc('part').part) + ' अभी, बाकी ' + D(sp.due) + ' को' : 'Pay ~' + lakh(oc('part').part) + ' now, the rest on ' + D(sp.due), 'ok'); }
+    if (k === 'ask') end(oc('hold'), H ? 'जल्दी भुगतान नहीं। मिल को ' + D(sp.due) + ' को तय तारीख़ पर भुगतान। कैश सुरक्षित।' : 'No early payment. Pay the mill on ' + D(sp.due) + ' as agreed. Cash stays safe.', 'mid');
+    else end(oc('short'), H ? '⚠ ' + D(h.gap.start) + ' को GST के समय कैश कम। तुरंत महँगा उधार लेना पड़ेगा।' : '⚠ Cash runs short when GST is due on ' + D(h.gap.start) + '. You need costly emergency cash.', 'bad');
+  }
+  if (k === 'wait') {
+    step(D(1), (H ? bk.name + ' से 6 दिन बाद भुगतान लेने को कहें' : 'Ask ' + bk.name + ' to take payment 6 days later') + (n ? (H ? ', और ' + n + ' दुकानों को ' + pct + '% छूट का ऑफ़र' : ', and offer ' + n + ' shops ' + pct + '% off') : ''));
+    ask(H ? 'क्या ' + bk.name + ' मान गए?' : 'Did ' + bk.name + ' agree?', oc('backup'), payEarly, 'ok', borrowNote(oc('backup')));
+    if (cr > 0) borrowStep(sp.by);
+    ask(H ? 'क्या दुकानों और उधार से पूरा पैसा जुटा?' : 'Is it covered by shop money and credit?', oc('nosup'), payEarly, 'ok', borrowNote(oc('nosup')));
+    if (oc('part')) { partStep(sp.by - 3); ask(H ? 'क्या ' + sp.name + ' मान गए?' : 'Did ' + sp.name + ' agree?', oc('part'), H ? '~' + lakh(oc('part').part) + ' अभी, बाकी ' + D(sp.due) + ' को' : 'Pay ~' + lakh(oc('part').part) + ' now, the rest on ' + D(sp.due), 'ok'); }
+    end(oc('hold'), H ? 'जल्दी भुगतान नहीं। मिल को ' + D(sp.due) + ' को भुगतान। कैश सुरक्षित।' : 'No early payment. Pay the mill on ' + D(sp.due) + '. Cash stays safe.', 'mid');
+  }
+  if (k === 'credit') {
+    step(D(sp.by), payEarly + ' (' + money(h.value) + ')');
+    step(D(h.gap.start), H ? 'क्रेडिट लाइन से ' + lakh(h.S) + ', ' + h.gap.days + ' दिन; ' + D(h.gap.end + 1) + ' को अपने आप वापसी' : 'Borrow ' + lakh(h.S) + ' for ' + h.gap.days + ' days; repaid automatically on ' + D(h.gap.end + 1));
+    end(oc('c'), H ? 'छूट मिली, ब्याज घटाकर। किसी से कुछ नहीं माँगा।' : 'Discount taken, minus interest. Nobody is asked for anything.', 'ok');
+  }
+  if (k === 'skip') end(oc('s'), H ? 'मिल को ' + D(sp.due) + ' को भुगतान। न छूट, न जोखिम।' : 'Pay the mill on ' + D(sp.due) + '. No discount, no risk.', 'mid');
+  return s;
+}
+function recText(h) {
+  const H = hi();
+  const nm = k => H ? { ask: 'दुकानों से वसूली और बाकी उधार', wait: 'पहले सप्लायर से मोहलत', pay: 'अभी भुगतान', credit: 'पूरा उधार', skip: 'जल्दी भुगतान न करना' }[k] : { ask: 'collecting from shops and borrowing the rest', wait: 'asking a supplier first', pay: 'paying now', credit: 'borrowing the whole amount', skip: 'not paying early' }[k];
+  const list = h.strategies.filter(x => x.available);
+  const rec = list.find(x => x.key === h.rec);
+  const others = list.filter(x => x.key !== rec.key && x.ev > rec.ev).sort((a, b) => b.ev - a.ev);
+  let s = '<span><b>' + (H ? 'हम ' + nm(rec.key) + ' क्यों सुझाते हैं: ' : 'Why we suggest ' + nm(rec.key) + ': ') + '</b>';
+  s += H ? 'हम तीन चीज़ें देखते हैं: मुनाफ़ा, कैश की सुरक्षा, और सप्लायरों से रिश्ते। ' : 'We weigh three things: profit, cash safety and your reputation with suppliers. ';
+  others.forEach(o => {
+    const more = rs(o.ev - rec.ev);
+    if (o.risk > 0) s += H ? nm(o.key) + ' से ' + more + ' ज़्यादा मिलते हैं, पर ' + plain(o.risk) + ' GST के समय पैसे कम पड़ेंगे। ' : nm(o.key).charAt(0).toUpperCase() + nm(o.key).slice(1) + ' makes ' + more + ' more, but ' + plain(o.risk) + " you'd be short when GST is due. ";
+    else if (o.sup > rec.sup + 0.2) s += H ? nm(o.key) + ' से ' + more + ' ज़्यादा मिलते हैं, पर हर बार सप्लायर से मोहलत माँगनी पड़ती है, जिससे आपकी साख पर असर पड़ सकता है। ' : nm(o.key).charAt(0).toUpperCase() + nm(o.key).slice(1) + ' makes ' + more + ' more, but you always have to ask a supplier for more time, which can hurt your reputation with them. ';
+  });
+  if (!others.length) s += rec.key === 'skip' ? (H ? 'कोई और रास्ता बिना जोखिम के फ़ायदा नहीं देता।' : 'No other option saves money without putting your cash at risk.') : (H ? 'यह सबसे ज़्यादा बचाता है और कैश सुरक्षित रखता है।' : 'It saves the most and keeps your cash safe.');
+  return s + '</span>';
+}
+function chip(id, a) {
+  let s = state.status[id] || 'draft';
+  const lab = a && a.gated && s === 'scheduled' ? T[state.lang || 'en'].st.gate : T[state.lang || 'en'].st[s] || s;
+  return '<span class="chip ' + s + '">' + lab + '</span>';
+}
+
+function drawChart() {
+  const W = Math.max(320, $('chart').clientWidth || 700), H = W < 560 ? 200 : 220, pl = 34, pr = 8, pt = 10, pb = 26;
+  const all = [...R.naive, ...R.bal, state.buffer, 0];
+  const mx = Math.ceil(Math.max(...all) / L) * L, mn = Math.min(0, Math.floor(Math.min(...all) / L) * L);
+  const x = i => pl + i * (W - pl - pr) / (DAYS - 1), y = v => pt + (mx - v) * (H - pt - pb) / (mx - mn);
+  const path = arr => arr.map((v, i) => (i ? 'L' : 'M') + x(i).toFixed(1) + ',' + y(v).toFixed(1)).join('');
+  let s = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" role="img" aria-label="Cash forecast">';
+  for (let v = mn; v <= mx; v += L * 2) s += '<line x1="' + pl + '" x2="' + (W - pr) + '" y1="' + y(v) + '" y2="' + y(v) + '" stroke="var(--line)"/><text x="' + (pl - 6) + '" y="' + (y(v) + 4) + '" text-anchor="end">' + (v / L) + 'L</text>';
+  for (let i = 0; i < DAYS; i += (W < 560 ? 7 : 4)) s += '<text x="' + x(i) + '" y="' + (H - 6) + '" text-anchor="middle">' + D(i) + '</text>';
+  R.naive.forEach((v, i) => { if (v < state.buffer && R.base[i] >= state.buffer - 1) s += '<rect x="' + (x(i) - 6) + '" width="12" y="' + y(state.buffer) + '" height="' + (y(v) - y(state.buffer)) + '" fill="var(--brick)" opacity=".12"/>'; });
+  s += '<line x1="' + pl + '" x2="' + (W - pr) + '" y1="' + y(state.buffer) + '" y2="' + y(state.buffer) + '" stroke="var(--brick)" stroke-width="1.5"/>';
+  s += '<path d="' + path(R.naive) + '" fill="none" stroke="var(--brick)" stroke-width="1.5" stroke-dasharray="6 4"/>';
+  s += '<path d="' + path(R.bal) + '" fill="none" stroke="var(--pri)" stroke-width="3"/>';
+  $('chart').innerHTML = s + '</svg>';
+}
+
+function fill(tx, shop, pct) { return tx.replace('{shop}', shop.name.split(' ')[0]).replace('{amount}', rs(shop.amt)).replace('{saving}', rs(shop.amt * pct)); }
+function renderCards(A) {
+  let h = '';
+  A.filter(a => a.kind !== 'info').forEach(a => {
+    const n = A.slice(0, A.indexOf(a) + 1).filter(x => x.kind !== 'check').length;
+    if (a.kind === 'check') { h += '<div class="card check"><div class="head"><h3><span class="step" style="background:var(--navy);color:#fff">?</span>' + a.title + '</h3><span class="chip auto">' + T[state.lang || 'en'].st.auto + '</span></div><p class="why">' + D(a.date) + ', 9 AM · ' + a.why + '</p></div>'; return; }
+    const st = state.status[a.id] || 'draft';
+    const key = a.id + ':' + state.lang;
+    const text = state.edits[key] != null ? state.edits[key] : a.msg;
+    h += '<div class="card"><div class="head"><h3><span class="step">' + n + '</span>' + a.title + '</h3>' + chip(a.id, a) + '</div><p class="why">' + a.why + '</p>';
+    if (a.msg) {
+      const sample = a.id === 'shops' ? fill(text, a.pick[0], a.pct) : a.id === 'part' ? text.replace('{part}', hi() ? 'जितना हो सके उतना हिस्सा' : 'the part we can') : text;
+      h += '<div class="wa" id="msg-' + a.id + '"><div class="who">WhatsApp → ' + (a.id === 'shops' ? a.pick[0].name + (hi() ? ' (और ' + (a.pick.length - 1) + ' दुकानें)' : ' (+' + (a.pick.length - 1) + ' more)') : a.who) + '</div><div class="msg">' + esc(sample) + '</div></div>';
+      h += '<div class="hidden" id="ed-' + a.id + '"><textarea id="ta-' + a.id + '" aria-label="' + t('edit') + '">' + esc(text) + '</textarea><div class="row" style="margin-top:6px"><button class="btn primary" data-act="save" data-id="' + a.id + '">' + t('save') + '</button><button class="btn" data-act="canceledit" data-id="' + a.id + '">' + t('cancel') + '</button></div></div>';
+    }
+    if (st === 'otp') h += '<div class="otp"><label for="otp-' + a.id + '" class="sub">' + t('otpL') + '</label><input id="otp-' + a.id + '" inputmode="numeric" maxlength="6" autocomplete="one-time-code"><button class="btn primary" data-act="confirmotp" data-id="' + a.id + '">' + t('confirm') + '</button></div>';
+    const locked = state.paused || ['scheduled', 'sent', 'cancelled', 'held', 'released'].includes(st);
+    h += '<div class="row" style="margin-top:10px">';
+    if (st === 'draft' || st === 'rejected') h += '<button class="btn primary" data-act="approve" data-id="' + a.id + '"' + (state.paused ? ' disabled' : '') + '>' + t('approve') + '</button>';
+    if (a.msg && !locked) h += '<button class="btn" data-act="edit" data-id="' + a.id + '">' + t('edit') + '</button>';
+    if (st !== 'rejected' && !locked) h += '<button class="btn danger" data-act="reject" data-id="' + a.id + '">' + t('reject') + '</button>';
+    h += '</div></div>';
+  });
+  $('cards').innerHTML = h || '<div class="panel">—</div>';
+}
+
+function likely(p) { return hi() ? (p >= 0.7 ? 'हाँ कहने की बहुत संभावना' : p >= 0.5 ? 'शायद हाँ कहे' : p >= 0.3 ? 'पता नहीं' : 'शायद ना कहे') : (p >= 0.7 ? 'very likely to say yes' : p >= 0.5 ? 'likely to say yes' : p >= 0.3 ? 'may say yes' : 'unlikely to say yes'); }
+function renderShops() {
+  const h = hardStep();
+  const uses = h && (h.chosen === 'ask' || h.chosen === 'pay');
+  const pick = new Set(uses ? h.pick.map(p => p.id) : []);
+  let s = '';
+  shops.forEach(x => {
+    const ex = !!state.excluded[x.id];
+    const skip = x.st !== 'ok';
+    const dec = x.st === 'early' ? t('dEarly') : x.st === 'short' ? t('dShort') : x.st === 'low' ? t('dLow') : ex ? t('dOut') : pick.has(x.id) ? t('ask') : uses ? t('dNo') : t('dNA');
+    const cls = pick.has(x.id) ? 'ask' : skip ? 'skip' : '';
+    const cyc = t('day') + ' ' + x.cycle.replace(/[^0-9–]/g, '');
+    s += '<div class="sh' + (ex ? ' off' : '') + '"><label class="check" style="min-height:0"><input type="checkbox" data-shop="' + x.id + '" ' + (ex ? '' : 'checked') + ' aria-label="' + x.name + '"></label><div><div class="nm">' + x.name + '</div><div class="meta">' + x.city + ' · ' + (hi() ? 'आमतौर पर ' : 'pays ') + cyc + ' · ' + likely(x.p) + (state.learned[x.id] ? ' (' + (hi() ? 'पहले: ' : 'was: ') + likely(state.learned[x.id] / 100) + ')' : '') + '</div></div><div class="rt">' + rs(x.amt) + '<br><span class="dc ' + cls + '">' + dec + '</span></div></div>';
+  });
+  $('shopList').innerHTML = s;
+}
+
+const SEGS = {
+  segBuffer: { k: 'buffer', v: [100000, 200000, 300000, 400000], f: v => '₹' + v / L + 'L' },
+  segCap: { k: 'cap', v: [0, 0.005, 0.01, 0.02], f: v => v * 100 + '%' },
+  segCredit: { k: 'creditHeadroom', v: [0, 100000, 300000], f: v => v ? '₹' + v / L + 'L' : '₹0' },
+  segRisk: { k: 'riskLimit', v: [0, 0.05, 0.1, 0.25, 0.5], f: v => v === 0 ? (hi() ? 'कभी नहीं' : 'Never') : (hi() ? Math.round(1 / v) + ' में 1' : '1 in ' + Math.round(1 / v)) },
+};
+function renderCtl() {
+  Object.entries(SEGS).forEach(([id, c]) => { $(id).innerHTML = c.v.map(v => '<button data-seg="' + id + '" data-val="' + v + '" class="' + (state[c.k] === v ? 'on' : '') + '" aria-pressed="' + (state[c.k] === v) + '">' + c.f(v) + '</button>').join(''); });
+  $('bufferVal').textContent = rs(state.buffer); $('capVal').textContent = state.cap * 100 + '%'; $('creditVal').textContent = rs(state.creditHeadroom); $('riskVal').textContent = SEGS.segRisk.f(state.riskLimit);
+  $('cShops').setAttribute('aria-checked', state.contactShops); $('cSupp').setAttribute('aria-checked', state.contactSuppliers);
+  const h = hardStep();
+  const r = h ? h.strategies.find(x => x.key === h.rec) : null;
+  $('ruleEffect').innerHTML = r ? (hi() ? 'इन नियमों के साथ AI की पसंद: <b>' + r.letter + ' – ' + stratTitle(r.key) + '</b>। अनुमानित मुनाफ़ा: <b>' + money(R.expected) + '</b>' : 'With these rules the AI picks <b>' + r.letter + ': ' + stratTitle(r.key) + '</b>. Expected profit: <b>' + money(R.expected) + '</b>') : money(R.expected);
+  $('stopBtn').textContent = state.paused ? t('stopped') : t('stop'); $('stopBtn').disabled = state.paused;
+  $('log').innerHTML = state.log.length ? state.log.map(l => '<div>' + l + '</div>').join('') : '<div class="sub">' + t('noLog') + '</div>';
+}
+
+function resetApprovals() { Object.keys(state.status).forEach(k => { if (['approved', 'otp', 'rejected', 'standby'].includes(state.status[k])) delete state.status[k]; }); $('simOut').innerHTML = ''; }
+function setRule(fn, en, hiT) { fn(); state.choice = null; resetApprovals(); log('Rule changed: ' + en + '. Options re-scored.', 'नियम बदला: ' + hiT + '। विकल्प फिर से आँके गए।'); render(); }
+
+document.addEventListener('click', e => {
+  if (e.target.closest('a.dis')) { e.preventDefault(); return; }
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.id === 'pickEn' || b.id === 'lEn') { state.lang = 'en'; $('simOut').innerHTML = ''; render(); return; }
+  if (b.id === 'pickHi' || b.id === 'lHi') { state.lang = 'hi'; $('simOut').innerHTML = ''; render(); return; }
+  if (b.dataset.v) { state.view = b.dataset.v; render(); window.scrollTo({ top: 0 }); return; }
+  if (b.dataset.seg) { const c = SEGS[b.dataset.seg], v = +b.dataset.val; if (state[c.k] === v) return; setRule(() => state[c.k] = v, c.k + ' ' + c.f(v), c.f(v)); return; }
+  if (b.id === 'cShops') { setRule(() => state.contactShops = !state.contactShops, 'shop messages ' + (state.contactShops ? 'off' : 'on'), 'दुकानों को मैसेज ' + (state.contactShops ? 'बंद' : 'चालू')); return; }
+  if (b.id === 'cSupp') { setRule(() => state.contactSuppliers = !state.contactSuppliers, 'supplier requests ' + (state.contactSuppliers ? 'off' : 'on'), 'सप्लायर अनुरोध ' + (state.contactSuppliers ? 'बंद' : 'चालू')); return; }
+  if (b.dataset.choose) {
+    state.choice = b.dataset.choose; resetApprovals();
+    const x = hardStep().strategies.find(s => s.key === b.dataset.choose);
+    log('You chose strategy ' + x.letter + '.', 'आपने रणनीति ' + x.letter + ' चुनी।'); render(); return;
+  }
+  const id = b.dataset.id, act = b.dataset.act;
+  const A = actions(), a = A.find(x => x.id === id);
+  if (act === 'approve') {
+    if (a.kind === 'payout') state.status[id] = 'otp';
+    else if (a.standby) { state.status[id] = 'standby'; log('Backup approved: ' + a.title, 'बैकअप मंज़ूर: ' + a.title); }
+    else { state.status[id] = 'approved'; log('Approved: ' + a.title, 'मंज़ूर: ' + a.title); }
+  }
+  if (act === 'reject') { state.status[id] = 'rejected'; log('Rejected: ' + a.title, 'अस्वीकार: ' + a.title); }
+  if (act === 'edit') { $('ed-' + id).classList.remove('hidden'); $('msg-' + id).classList.add('hidden'); $('ta-' + id).focus(); return; }
+  if (act === 'canceledit') { render(); return; }
+  if (act === 'save') { state.edits[id + ':' + state.lang] = $('ta-' + id).value; log('Message edited.', 'मैसेज बदला गया।'); }
+  if (act === 'confirmotp') {
+    const v = $('otp-' + id).value.trim();
+    if (!/^\d{6}$/.test(v)) { $('otp-' + id).setAttribute('aria-invalid', 'true'); $('otp-' + id).focus(); return; }
+    state.status[id] = 'scheduled'; log('Payout approved with OTP: ' + rs(a.amt) + ' to ' + a.who + '.', 'OTP से पेआउट मंज़ूर: ' + a.who + ' को ' + rs(a.amt) + '।');
+  }
+  if (b.id === 'goReview') { state.view = 'review'; window.scrollTo({ top: 0 }); }
+  if (b.id === 'stopBtn') {
+    state.paused = true;
+    actions().forEach(x => { if (x.kind === 'check' || x.kind === 'info') return; const s = state.status[x.id]; if (!s || ['approved', 'otp', 'standby'].includes(s) || (x.gated && s === 'scheduled')) state.status[x.id] = 'cancelled'; });
+    log('<b>Paused by owner.</b> Unsent messages and unreleased payouts cancelled.', '<b>मालिक ने रोका।</b> बिना भेजे मैसेज और बिना गए पेआउट रद्द।');
+  }
+  if (b.id === 'resumeBtn') { state.paused = false; Object.keys(state.status).forEach(k => { if (state.status[k] === 'cancelled') delete state.status[k]; }); log('Resumed.', 'फिर शुरू।'); }
+  if (b.id === 'resetBtn') { const v = state.view, l = state.lang; state = S0(); state.view = v; state.lang = l; shops.forEach(s => s.p = BASEP[s.id]); $('simOut').innerHTML = ''; }
+  if (b.id === 'simBtn') { simulate(); return; }
+  render();
+});
+document.addEventListener('change', e => {
+  const x = e.target;
+  if (x.dataset.shop) { const nm = shops.find(s => s.id === x.dataset.shop).name; setRule(() => { if (x.checked) delete state.excluded[x.dataset.shop]; else state.excluded[x.dataset.shop] = true; }, (x.checked ? 'included ' : 'left out ') + nm, nm + (x.checked ? ' जोड़ी' : ' हटाई')); return; }
+  if (x.id === 'credit') setRule(() => state.creditHeadroom = +x.value, 'free credit ' + rs(+x.value), 'खाली क्रेडिट ' + rs(+x.value));
+  if (x.id === 'risk') setRule(() => state.riskLimit = +x.value, 'risk limit ' + pc(+x.value), 'जोखिम सीमा ' + pc(+x.value));
+  if (x.id === 'cShops') setRule(() => state.contactShops = x.checked, 'shop messages ' + (x.checked ? 'on' : 'off'), 'दुकानों को मैसेज ' + (x.checked ? 'चालू' : 'बंद'));
+  if (x.id === 'cSupp') setRule(() => state.contactSuppliers = x.checked, 'supplier requests ' + (x.checked ? 'on' : 'off'), 'सप्लायर अनुरोध ' + (x.checked ? 'चालू' : 'बंद'));
+  if (x.id === 'buffer') setRule(() => state.buffer = +x.value, 'buffer ' + rs(+x.value), 'बफ़र ' + rs(+x.value));
+  if (x.id === 'cap') setRule(() => state.cap = +x.value, 'shop discount cap ' + (+x.value * 100) + '%', 'दुकान छूट सीमा ' + (+x.value * 100) + '%');
+});
+document.addEventListener('input', e => {
+  if (e.target.id === 'buffer') $('bufferVal').textContent = rs(+e.target.value);
+  if (e.target.id === 'cap') $('capVal').textContent = (+e.target.value * 100).toFixed(2).replace(/\.?0+$/, '') + '%';
+});
+
+// play out one realistic set of replies: all shops but the last say yes
+function simulate() {
+  if (state.paused) { $('simOut').innerHTML = '<div class="note">' + t('paused') + '</div>'; return; }
+  const A = actions(), h = hardStep();
+  const pend = A.filter(a => a.kind !== 'check' && a.kind !== 'info' && !['approved', 'scheduled', 'standby', 'rejected'].includes(state.status[a.id] || 'draft'));
+  if (pend.length) { $('simOut').innerHTML = '<div class="note">' + t('approveFirst') + '</div>'; return; }
+  let out = '<table><thead><tr><th>' + t('whenT') + '</th><th>' + t('whatT') + '</th><th>' + t('didT') + '</th></tr></thead><tbody>';
+  const row = (d, w, b) => out += '<tr><td>' + d + '</td><td>' + w + '</td><td>' + b + '</td></tr>';
+  const H = hi();
+  A.filter(a => a.safe).forEach(p => { if (state.status[p.id] === 'scheduled') { row(D(p.date), H ? p.who + ' ने YES कहा। ' + rs(p.amt) + ' भेजे गए।' : p.who + ' said YES. ' + rs(p.amt) + ' paid.', H ? money(p.effect) + ' की छूट मिली।' : money(p.effect) + ' discount taken.'); state.status[p.id] = 'released'; } });
+  if (h && (h.chosen === 'ask' || h.chosen === 'pay' || h.chosen === 'wait')) {
+    const sp = h.supplier, payId = 'pay-' + sp.id, shopsOn = state.status.shops === 'approved';
+    const picks = h.pick, no = picks.length > 1 ? picks[picks.length - 1] : null, payers = shopsOn ? (no ? picks.slice(0, -1) : picks) : [];
+    const got = payers.reduce((s, p) => s + p.amt * (1 - h.pct), 0);
+    const by = h.chosen === 'pay' ? h.gap.start - 1 : sp.by - 3;
+    const supOk = h.chosen === 'wait' && h.backup && state.status.backup === 'approved';
+    if (supOk) { row(D(2), H ? h.backup.name + ' से 6 दिन की मोहलत माँगी।' : 'Asked ' + h.backup.name + ' to wait 6 days.', H ? 'वे मान गए: ' + D(h.backup.due + 6) + ' को भुगतान।' : 'They agreed: payment moves to ' + D(h.backup.due + 6) + '.'); state.status.backup = 'sent'; }
+    payers.forEach(p => row(D(2) + '–' + D(by), H ? p.name + ' ने ' + rs(p.amt * (1 - h.pct)) + ' जल्दी भेजे।' : p.name + ' paid ' + rs(p.amt * (1 - h.pct)) + ' early.', H ? 'पेमेंट लिंक में बिल चुकता किया।' : 'Invoice marked paid.'));
+    if (h.chosen === 'pay' && state.status[payId] === 'scheduled') { row(D(sp.by), H ? sp.name + ' को ' + rs(sp.amt * (1 - sp.disc)) + ' भेजे, दुकानों का पैसा पक्का होने से पहले।' : sp.name + ' paid ' + rs(sp.amt * (1 - sp.disc)) + ', before the shop money was certain.', H ? rs(h.value) + ' की छूट मिली। अभी भी ' + rs(h.S - got) + ' की कमी।' : rs(h.value) + ' discount taken. Still ' + rs(h.S - got) + ' short.'); state.status[payId] = 'released'; }
+    if (shopsOn && no) row(D(by), H ? no.name + ' ने ऑफ़र नहीं लिया।' : no.name + ' did not take the offer.', H ? rs(h.S) + ' में से ' + rs(got) + ' आए। ' + rs(h.S - got) + ' कम।' : rs(got) + ' of ' + rs(h.S) + ' in. Short by ' + rs(h.S - got) + '.');
+    let covered = got >= h.S - 1, need = Math.max(0, h.S - got);
+    const crOn = state.status.creditFb === 'standby', supSt = state.status.backup;
+    const tryCredit = () => {
+      if (covered || !crOn) return;
+      const amt = Math.min(state.creditHeadroom, need); if (amt <= 0) return;
+      const int = Math.round(amt * state.creditRate * h.gap.days / 365); need -= amt; covered = need <= 1;
+      row(D(h.chosen === 'pay' ? by : sp.by), H ? 'क्रेडिट लाइन से ' + rs(amt) + ' उधार, ' + h.gap.days + ' दिन।' : 'Borrowed ' + rs(amt) + ' on credit for ' + h.gap.days + ' days.', (H ? 'ब्याज ' + rs(int) + '। ' : 'Interest ' + rs(int) + '. ') + (covered ? (H ? 'कमी पूरी।' : 'Shortfall covered.') : (H ? 'अभी भी ' + rs(need) + ' कम।' : 'Still ' + rs(need) + ' short.')));
+      state.status.creditFb = 'sent';
+    };
+    const trySup = (agree, d) => {
+      if (covered || !h.backup || !(supSt === 'standby' || supSt === 'approved')) return;
+      if (agree) { need = Math.max(0, need - h.backup.amt); covered = need <= 1; }
+      row(d, H ? h.backup.name + ' से 6 दिन की मोहलत माँगी।' : 'Asked ' + h.backup.name + ' to wait 6 days.', agree ? (H ? 'वे मान गए।' : 'They agreed.') + (covered ? (H ? ' कमी पूरी।' : ' Shortfall covered.') : '') : (H ? 'उन्होंने इस बार मना किया।' : 'They said no this time.'));
+      state.status.backup = 'sent';
+    };
+    if (h.chosen === 'wait') { if (!covered && supOk) { need = Math.max(0, need - h.backup.amt); covered = need <= 1; } tryCredit(); }
+    else { tryCredit(); if (covered && h.backup && supSt === 'standby') row(D(by), H ? h.backup.name + ' से मोहलत माँगने की ज़रूरत नहीं पड़ी।' : 'No need to ask ' + h.backup.name + ' for more time.', H ? 'सप्लायर से रिश्ता सुरक्षित।' : 'Supplier relationship protected.'); trySup(false, D(by)); }
+    if (state.status.creditFb === 'standby') state.status.creditFb = 'cancelled';
+    if (h.chosen === 'ask' || h.chosen === 'wait') {
+      if (state.status[payId] !== 'scheduled') row(D(sp.by), H ? 'आपने जल्दी भुगतान अस्वीकार किया।' : 'You rejected the early payout.', H ? D(sp.due) + ' को भुगतान।' : 'Pays on ' + D(sp.due) + '.');
+      else if (covered) { row(D(sp.by), '<b>' + (H ? 'जाँच: कमी पूरी ✓' : 'Check: covered ✓') + '</b>', H ? sp.name + ' को ' + rs(sp.amt * (1 - sp.disc)) + ' भेजे, ' + rs(h.value) + ' की छूट। कैश बफ़र से ऊपर।' : 'Paid ' + sp.name + ' ' + rs(sp.amt * (1 - sp.disc)) + ', took ' + rs(h.value) + ' off. Cash stays above buffer.'); state.status[payId] = 'released'; }
+      else { row(D(sp.by), '<b>' + (H ? 'जाँच: कमी बाकी ✗' : 'Check: not covered ✗') + '</b>', H ? 'भुगतान रोका, ' + D(sp.due) + ' को होगा। छूट गई, पर कैश सुरक्षित।' : 'Payout held, pays on ' + D(sp.due) + '. Discount missed, cash safe.'); state.status[payId] = 'held'; }
+    } else {
+      if (covered) row(D(h.gap.start), H ? 'GST ₹2,00,000 देय।' : 'GST of ₹2,00,000 due.', H ? 'भुगतान हुआ। इस बार दाँव सही रहा।' : 'Paid. This time the bet worked.');
+      else row(D(h.gap.start), '<span class="neg">' + (H ? 'GST देय, कैश ' + rs(h.S - got) + ' कम।' : 'GST due, cash ' + rs(h.S - got) + ' short.') + '</span>', H ? 'तुरंत अलर्ट: उधार, सप्लायर से मोहलत, या बफ़र में से।' : 'Alerted you at once: borrow, ask a supplier to wait, or dip into the buffer.');
+    }
+    if (shopsOn && no) {
+      const o = shops.find(s => s.id === no.id), old = Math.round(o.p * 100);
+      o.p = Math.max(0.2, +(o.p - 0.13).toFixed(2)); state.learned[no.id] = old;
+      row(D(h.chosen === 'pay' ? h.gap.start : sp.by), H ? 'नतीजा दर्ज।' : 'Outcome recorded.', H ? no.name + ' के हाँ कहने की संभावना कम मानी गई; अगली बार किसी और दुकान से पूछ सकते हैं।' : no.name + ' is now marked less likely to say yes, so next time we may ask a different shop.');
+      state.status.shops = 'sent';
+    }
+    if (state.status.backup === 'standby') state.status.backup = 'cancelled';
+    log('Replies played out.', 'जवाब चलाकर देखे गए।');
+  } else if (h && h.chosen === 'credit') {
+    const payId = 'pay-' + h.supplier.id;
+    if (state.status[payId] === 'scheduled') { row(D(h.supplier.by), H ? h.supplier.name + ' को जल्दी भुगतान।' : h.supplier.name + ' paid early.', money(h.value)); state.status[payId] = 'released'; }
+    if (state.status.credit === 'approved') row(D(h.gap.start) + '–' + D(h.gap.end + 1), H ? 'उधार लिया और लौटाया।' : 'Credit drawn and repaid.', H ? 'ब्याज ' + rs(h.value - h.strategies.find(x => x.key === 'credit').ev) + '। कैश बफ़र से ऊपर।' : 'Interest ' + rs(h.value - h.strategies.find(x => x.key === 'credit').ev) + '. Cash stayed above buffer.');
+  } else if (h) row(D(h.supplier.due), H ? 'हमेशा की तरह भुगतान।' : 'Paid on the due date.', H ? 'न छूट, न जोखिम।' : 'No discount, no risk.');
+  out += '</tbody></table>';
+  render();
+  $('simOut').innerHTML = '<div class="scroll flash">' + out + '</div>';
+}
+
+document.addEventListener('toggle', e => { if (e.target && e.target.id === 'cashBox' && e.target.open) drawChart(); }, true);
+// ---------- try your own plan ----------
+function parsePlan(txt) {
+  const t = ' ' + txt.toLowerCase() + ' ';
+  const words = { one: 1, two: 2, three: 3, four: 4, five: 5, ek: 1, do: 2, teen: 3, char: 4, chaar: 4, paanch: 5, 'एक': 1, 'दो': 2, 'तीन': 3, 'चार': 4, 'पाँच': 5, 'पांच': 5 };
+  const cfg = { shops: 0, pct: 0.01, order: [], mode: 'wait', sup: 'no' };
+  const shopRe = /(shop|store|kirana|customer|buyer|dukan|दुकान|ग्राहक)/;
+  if (shopRe.test(t)) {
+    cfg.shops = 3;
+    if (/(all|every|sab|sabhi|सभी|सब)/.test(t)) cfg.shops = 5;
+    const m = t.match(/(\d+|one|two|three|four|five|ek|do|teen|chaar|char|paanch|एक|दो|तीन|चार|पाँच|पांच)\s*(shops|shop|stores|kirana|customers|dukan|दुकान)/);
+    if (m) cfg.shops = Math.min(5, +m[1] || words[m[1]] || 3);
+  }
+  const pm = t.match(/(\d+(\.\d+)?)\s*(%|percent|प्रतिशत)/); if (pm) cfg.pct = Math.min(0.02, (+pm[1]) / 100) || 0.01;
+  const pos = re => { const m = t.search(re); return m < 0 ? null : m; };
+  const pCredit = pos(/(borrow|loan|credit|udhar|उधार|क्रेडिट|लोन)/);
+  const pSup = pos(/(blueline|more time|extra days|extension|wait for|ask (a |the )?supplier|mohlat|मोहलत|समय)/);
+  const pPart = pos(/(part|partial|half|some of|hissa|हिस्सा|आधा)/);
+  const items = [['credit', pCredit], ['sup', pSup], ['part', pPart]].filter(x => x[1] !== null).sort((x, y) => x[1] - y[1]);
+  cfg.order = items.map(x => x[0]);
+  if (pSup !== null) cfg.sup = /first|pehle|पहले/.test(t) || cfg.order[0] === 'sup' ? 'first' : 'last';
+  if (/(pay (the mill |kota |him )?now|right away|immediately|without waiting|abhi|अभी|turant|तुरंत)/.test(t)) cfg.mode = 'now';
+  if (/(don'?t pay early|do not pay early|skip the discount|due date|4 feb|on time only|तय तारीख|जल्दी न)/.test(t)) cfg.mode = 'skip';
+  return cfg;
+}
+function setOwnControls(c) {
+  $('oShops').value = String(c.shops); $('oPct').value = String(c.pct >= 0.015 ? 0.02 : c.pct <= 0.0075 ? 0.005 : 0.01);
+  $('oMode').value = c.mode; $('oSup').value = c.sup; $('oCredit').checked = c.order.includes('credit'); $('oPart').checked = c.order.includes('part');
+}
+function readOwnControls() {
+  const sup = $('oSup').value, order = [];
+  if (sup === 'first') order.push('sup');
+  if ($('oCredit').checked) order.push('credit');
+  if (sup === 'last') order.push('sup');
+  if ($('oPart').checked) order.push('part');
+  return { shops: +$('oShops').value, pct: +$('oPct').value, mode: $('oMode').value, order };
+}
+function checkOwn() {
+  const H = hi(), cfg = readOwnControls(), r = customPlan(state, cfg);
+  if (!r) { $('ownOut').innerHTML = '<div class="note">' + (H ? 'आज कोई फ़ैसला लंबित नहीं।' : 'No decision is pending today.') + '</div>'; return; }
+  const h = hardStep(), rec = h.strategies.find(x => x.key === h.rec);
+  const safeTxt = x => x.risk > 0 ? '<span class="neg">' + (H ? plain(x.risk) + ' GST के समय कैश कम' : 'short at GST ' + plain(x.risk)) + '</span>' : '<span class="pos">' + (H ? 'हमेशा सुरक्षित' : 'always safe') + '</span>';
+  const supTxt = x => x.sup >= 0.95 ? '<span class="neg">' + (H ? 'हर बार मोहलत माँगनी पड़ेगी' : 'asked for time every time') + '</span>' : x.sup > 0.01 ? (H ? 'कभी-कभी मोहलत माँगनी पड़ेगी' : 'asked for time sometimes') : (H ? 'कभी नहीं' : 'never asked for time');
+  const worst = x => Math.min(...x.outcomes.map(o => o.profit));
+  const card = (title, x) => '<div><h4>' + title + '</h4><div class="big ' + (x.ev > 0 ? 'pos' : '') + '">' + money(x.ev) + '</div><div class="sub">' + (H ? 'औसत बचत' : 'average saving') + '</div><ul><li>' + (H ? 'सबसे बुरा हाल: ' : 'Worst case: ') + money(worst(x)) + '</li><li>' + (H ? 'कैश: ' : 'Cash: ') + safeTxt(x) + '</li><li>' + (H ? 'सप्लायर: ' : 'Supplier: ') + supTxt(x) + '</li></ul></div>';
+  const score = x => x.ev - 1000 * (x.sup || 0) - (x.risk > state.riskLimit ? 100000 : 0);
+  const d = score(r) - score(rec);
+  let cls, v;
+  if (cfg.mode === 'skip') { cls = 'meh'; v = H ? 'सुरक्षित, पर ' + rs(h.value) + ' की छूट छूट जाती है।' : 'Safe, but you give up the ' + rs(h.value) + ' discount.'; }
+  else if (r.risk > state.riskLimit) { cls = 'bad'; v = H ? 'इसमें GST के समय कैश कम पड़ने का जोखिम आपकी सीमा से ज़्यादा है।' : 'This risks being short when GST is due more often than your limit allows.'; }
+  else if (d > 50) { cls = 'good'; v = H ? 'बढ़िया! आपका प्लान हमारे सुझाव से बेहतर है। हम इसे सीख लेंगे।' : 'Nice! Your plan beats our suggestion. The brain will learn from it.'; }
+  else if (d > -300) { cls = 'good'; v = H ? 'आपका प्लान हमारे सुझाव जितना ही अच्छा है।' : 'Your plan is about as good as our suggestion.'; }
+  else { cls = 'meh'; const why = r.sup >= 0.95 ? (H ? 'सप्लायर से हर बार मोहलत माँगने से साख पर असर।' : 'asking a supplier for time every time can hurt your reputation.') : r.ev < rec.ev ? (H ? 'शेयर की गई छूट या खर्च ज़्यादा है, या पैसा पूरा नहीं जुटता।' : 'it gives away more discount or costs more, or often cannot cover the bill.') : ''; v = (H ? 'हमारा सुझाव बेहतर है: ' : 'Our suggestion does better: ') + why; }
+  $('ownOut').innerHTML = '<div class="cmp">' + card(H ? 'आपका प्लान' : 'Your plan', r) + card(H ? 'हमारा सुझाव' : 'Our suggestion', rec) + '</div><div class="verdict ' + cls + '">' + v + '</div>';
+  log('Checked own plan: ' + money(r.ev) + ' on average.', 'अपना प्लान जाँचा: औसत ' + money(r.ev) + '।');
+}
+let recog = null;
+function startMic() {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) { $('ownOut').innerHTML = '<div class="note">' + t('micNo') + '</div>'; return; }
+  if (recog) { recog.stop(); return; }
+  recog = new SR(); recog.lang = hi() ? 'hi-IN' : 'en-IN'; recog.interimResults = true;
+  $('micBtn').classList.add('on');
+  recog.onresult = e => { const txt = Array.from(e.results).map(r => r[0].transcript).join(' '); $('ownText').value = txt; setOwnControls(parsePlan(txt)); };
+  recog.onend = () => { $('micBtn').classList.remove('on'); recog = null; if ($('ownText').value.trim()) checkOwn(); };
+  recog.onerror = () => { $('micBtn').classList.remove('on'); recog = null; $('ownOut').innerHTML = '<div class="note">' + t('micNo') + '</div>'; };
+  recog.start();
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.id === 'micBtn') startMic();
+  if (b.id === 'ownCheck') { if ($('ownText').value.trim() && !state.ownParsed) setOwnControls(parsePlan($('ownText').value)); state.ownParsed = false; checkOwn(); }
+  if (b.dataset.ex) { $('ownText').value = b.textContent; setOwnControls(parsePlan(b.textContent)); state.ownParsed = true; checkOwn(); }
+});
+document.addEventListener('input', e => { if (e.target.id === 'ownText') { setOwnControls(parsePlan(e.target.value)); state.ownParsed = true; } });
+document.addEventListener('change', e => { if (e.target.closest && e.target.closest('.ogrid')) state.ownParsed = true; });
+function renderOwn() {
+  $('ownText').placeholder = t('ownPh');
+  $('ownEx').innerHTML = ['ownEx1', 'ownEx2', 'ownEx3'].map(k => '<button class="exb" data-ex="1">' + t(k) + '</button>').join('');
+  document.querySelectorAll('#oMode option, #oSup option').forEach(o => { if (o.dataset.t) o.textContent = t(o.dataset.t); });
+}
+
+let rt; window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => R && drawChart(), 150); });
+function start(snap) { if (snap && typeof snap === 'object') state = Object.assign(S0(), snap); render(); setOwnControls({ shops: 3, pct: 0.01, order: ['credit', 'part'], mode: 'wait', sup: 'no' }); }
+try {
+  const hot = window.claude && window.claude.hot;
+  if (hot && hot.snapshot) hot.snapshot(() => state);
+  if (hot && hot.ready) hot.ready(start); else start();
+} catch (err) { start(); }
+
+}
+</script>
+</body>
+</html>
